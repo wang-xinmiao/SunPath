@@ -1,0 +1,40 @@
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 环境与密钥
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+build/
+
+# 移动端
+.dart_tool/
+.gradle/
+DerivedData/
+Pods/
+
+# 日志与本地产物
+*.log
+coverage/
+.tmp/
+.cache/
+
+# 敏感或受限数据
+data/raw/
+data/private/
+demo/private/
+**/*真实用户*
+**/*未脱敏*
