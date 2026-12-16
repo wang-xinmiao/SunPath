@@ -82,7 +82,7 @@
       name: '',
       school: '',
       gender: 'female',
-      interests: ['冥想'],
+      interests: [],
       personalization: true,
       cycle: true,
       analytics: false
@@ -93,6 +93,13 @@
       movement: 'unknown',
       source: 'none'
     },
+    learning: {
+      global: {},
+      byState: {},
+      history: []
+    },
+    alertBatch: 0,
+    lastRecommendationKeys: [],
     sharedMethods: [
       {
         mood: '焦虑',
@@ -237,7 +244,8 @@
         state.selectedSuggestion = {
           title: item.method,
           duration: Number(item.duration) || 600,
-          action: 'timer'
+          action: 'timer',
+          methodKey: 'shared'
         };
         selectedDurationLabel.textContent = `${Math.round(state.selectedSuggestion.duration / 60)} 分钟`;
         durationPicker.hidden = false;
@@ -262,13 +270,17 @@
 
   function renderAlertRecommendations() {
     alertRecommendations.replaceChildren();
-    getSuggestionTemplates().slice(0, 3).forEach((item) => {
+    const items = rankRecommendations(3, state.alertBatch * 3);
+    state.lastRecommendationKeys = items.map((item) => item.key);
+
+    items.forEach((item) => {
       const button = document.createElement('button');
       button.className = 'alert-recommendation';
       button.type = 'button';
       button.dataset.action = item.action || 'timer';
       button.dataset.duration = String(item.duration || 0);
       button.dataset.title = item.title;
+      button.dataset.methodKey = item.key;
 
       const icon = document.createElement('i');
       icon.dataset.lucide = item.icon || 'sparkles';
@@ -278,14 +290,11 @@
       title.textContent = item.title;
 
       const meta = document.createElement('span');
-      meta.textContent = item.action === 'reflection'
-        ? '输入'
-        : item.action === 'chat'
-          ? '补充'
-          : `${Math.round((item.duration || 60) / 60)} 分钟`;
+      meta.textContent = item.source;
 
       button.append(icon, title, meta);
       button.addEventListener('click', () => {
+        recordMethodSelection(item.key);
         hideAbnormalAlert();
         if (button.dataset.action === 'reflection') {
           navigate('reflection');
@@ -302,45 +311,43 @@
 
   function renderAlertContent() {
     const contextKnown = state.context.source !== 'none';
+    renderAlertRecommendations();
+    alertSuggestionButton.hidden = false;
+    alertSuggestionButton.querySelector('span').textContent = '换一批';
+
     if (!contextKnown) {
       alertTitle.textContent = '检测到生理异常';
-      alertDescription.textContent = '压力偏高、HRV 偏低。当前还缺少对话中的情境信息。';
-      alertAdviceTitle.textContent = '先补充近况';
-      alertAdviceText.textContent = '请在对话里说明现在的情况，系统不会在这里收集情境。';
-      alertRecommendations.replaceChildren();
-      alertSuggestionButton.hidden = false;
-      alertSuggestionButton.querySelector('span').textContent = '去对话补充';
+      alertDescription.textContent = '还没有额外情境，先按你的历史偏好和常用方法推荐。';
+      alertAdviceTitle.textContent = '自动学习中';
+      alertAdviceText.textContent = '每次选择都会完善你的个人偏好，不需要现在填写问卷。';
       return;
     }
-
-    alertSuggestionButton.hidden = true;
-    renderAlertRecommendations();
 
     if (state.context.event === 'study' && state.context.movement === 'seated') {
       alertTitle.textContent = '可能是备考累积压力';
       alertDescription.textContent = '结合备考和不离座情境，更像持续专注后的恢复不足。';
       alertAdviceTitle.textContent = '可行性判断';
-      alertAdviceText.textContent = '排除外出散步，优先选择不离座的恢复方式。';
+      alertAdviceText.textContent = '已排除外出散步，优先推荐不离座的方法。';
     } else if (state.context.event === 'relation') {
       alertTitle.textContent = '可能是关系事件带来的情绪波动';
       alertDescription.textContent = '结合近期关系困扰，先承接情绪，不必马上解决全部问题。';
-      alertAdviceTitle.textContent = '可行性判断';
-      alertAdviceText.textContent = '优先选择呼吸和简短记录。';
+      alertAdviceTitle.textContent = '个性化推荐';
+      alertAdviceText.textContent = '优先展示你过去更愿意选择的方法。';
     } else if (state.context.event === 'sleep') {
       alertTitle.textContent = '可能与睡眠不足有关';
       alertDescription.textContent = '结合睡眠问题，当前更像疲劳叠加恢复不足。';
       alertAdviceTitle.textContent = '可行性判断';
-      alertAdviceText.textContent = '优先降低刺激，避免高强度任务。';
+      alertAdviceText.textContent = '已排除手机、跑步等高刺激方法。';
     } else if (state.context.movement === 'walk') {
       alertTitle.textContent = '可能处于紧张与恢复不足';
       alertDescription.textContent = '结合你当前方便走动，短时活动是可行的。';
-      alertAdviceTitle.textContent = '可行性判断';
-      alertAdviceText.textContent = '优先慢走或呼吸，强度保持轻松。';
+      alertAdviceTitle.textContent = '个性化推荐';
+      alertAdviceText.textContent = '会优先展示你曾经接受过的活动。';
     } else {
       alertTitle.textContent = '可能处于紧张与恢复不足';
       alertDescription.textContent = `结合“${getScenarioLabel()}”，已排除不适合当前场景的动作。`;
-      alertAdviceTitle.textContent = '可行性判断';
-      alertAdviceText.textContent = '下面给出当前最合适的选择。';
+      alertAdviceTitle.textContent = '个性化推荐';
+      alertAdviceText.textContent = '下面会优先展示你更可能接受的方法。';
     }
   }
 
@@ -353,6 +360,7 @@
     button.dataset.title = item.title;
     button.dataset.duration = String(item.duration || 0);
     button.dataset.action = item.action || 'timer';
+    button.dataset.methodKey = item.methodKey || item.key || '';
 
     const iconWrap = document.createElement('span');
     iconWrap.className = 'suggestion-icon';
@@ -377,46 +385,138 @@
     return button;
   }
 
-  function getSuggestionTemplates() {
-    const { event, movement } = state.context;
-
-    if (event === 'study' && movement === 'seated') {
-      return [
-        { title: '2 分钟呼吸', detail: '不离座，降低紧绷', duration: 120, icon: 'wind' },
-        { title: '肩颈拉伸', detail: '缓解久坐僵硬', duration: 120, icon: 'person-standing' },
-        { title: '写下最焦虑的事', detail: '把担心变成一项任务', action: 'reflection', icon: 'notebook-pen' }
-      ];
-    }
-
-    if (event === 'relation') {
-      return [
-        { title: '1 分钟呼吸', detail: '先让身体慢下来', duration: 60, icon: 'wind' },
-        { title: '写下最焦虑的事', detail: '只写最在意的一件事', action: 'reflection', icon: 'notebook-pen' },
-        { title: '给信任的人发消息', detail: '选择短句模板', action: 'chat', icon: 'messages-square' }
-      ];
-    }
-
-    if (event === 'sleep') {
-      return [
-        { title: '闭眼休息', detail: '降低屏幕刺激', duration: 300, icon: 'moon-star' },
-        { title: '2 分钟呼吸', detail: '帮助恢复节奏', duration: 120, icon: 'wind' },
-        { title: '写下最焦虑的事', detail: '清空脑中的待办', action: 'reflection', icon: 'notebook-pen' }
-      ];
-    }
-
-    if (movement === 'walk') {
-      return [
-        { title: '慢走 5 分钟', detail: '保持轻松步调', duration: 300, icon: 'footprints' },
-        { title: '1 分钟呼吸', detail: '走动前后都可以做', duration: 60, icon: 'wind' },
-        { title: '写下最焦虑的事', detail: '边走边想后记录', action: 'reflection', icon: 'notebook-pen' }
-      ];
-    }
-
+  function getMethodLibrary() {
     return [
-      { title: '2 分钟呼吸', detail: '现在就能开始', duration: 120, icon: 'wind' },
-      { title: '写下最焦虑的事', detail: '文字或语音输入', action: 'reflection', icon: 'notebook-pen' },
-      { title: '补充当前场景', detail: '让建议更合适', action: 'chat', icon: 'message-circle' }
+      { key: 'breathing', title: '2 分钟呼吸', detail: '不离座，降低紧绷', duration: 120, icon: 'wind', action: 'timer', popularity: 98, tags: ['冥想'] },
+      { key: 'music', title: '听喜欢的歌', detail: '放松 5 分钟', duration: 300, icon: 'headphones', action: 'timer', popularity: 92, tags: ['听音乐'] },
+      { key: 'phone', title: '轻松看 5 分钟', detail: '短暂转移注意力', duration: 300, icon: 'smartphone', action: 'timer', popularity: 84, tags: [] },
+      { key: 'walk', title: '慢走 5 分钟', detail: '保持轻松步调', duration: 300, icon: 'footprints', action: 'timer', popularity: 80, tags: ['散步'] },
+      { key: 'stretch', title: '肩颈拉伸', detail: '缓解久坐僵硬', duration: 120, icon: 'person-standing', action: 'timer', popularity: 76, tags: ['拉伸'] },
+      { key: 'write', title: '写下最焦虑的事', detail: '文字或语音输入', action: 'reflection', icon: 'notebook-pen', popularity: 72, tags: ['写日记'] },
+      { key: 'rest', title: '闭眼休息 5 分钟', detail: '降低屏幕刺激', duration: 300, icon: 'moon-star', action: 'timer', popularity: 70, tags: [] },
+      { key: 'meditation', title: '冥想 5 分钟', detail: '把注意力带回呼吸', duration: 300, icon: 'brain', action: 'timer', popularity: 68, tags: ['冥想'] },
+      { key: 'reach_out', title: '联系信任的人', detail: '选择短句模板', action: 'chat', icon: 'messages-square', popularity: 64, tags: ['和朋友聊'] },
+      { key: 'run', title: '慢跑 10 分钟', detail: '适合能够活动时', duration: 600, icon: 'person-standing', action: 'timer', popularity: 58, tags: ['跑步'] },
+      { key: 'sing', title: '唱一首喜欢的歌', detail: '释放情绪', duration: 300, icon: 'mic-2', action: 'timer', popularity: 56, tags: ['唱歌'] }
     ];
+  }
+
+  function getStateLearningKey() {
+    const event = state.context.event === 'unknown' ? 'any' : state.context.event;
+    const movement = state.context.movement === 'unknown' ? 'any' : state.context.movement;
+    return `${event}_${movement}_high_stress`;
+  }
+
+  function isMethodFeasible(item) {
+    const text = `${item.title} ${item.detail}`;
+    if (state.context.movement === 'seated' && /走|跑|散步|操场/.test(text)) return false;
+    if (state.context.location === 'library' && /唱|喊/.test(text)) return false;
+    if (state.context.event === 'sleep' && /手机|跑|唱|兴奋/.test(text)) return false;
+    return true;
+  }
+
+  function rankRecommendations(count = 3, offset = 0) {
+    const stateKey = getStateLearningKey();
+    const personalGlobal = state.learning.global || {};
+    const personalState = (state.learning.byState || {})[stateKey] || {};
+
+    const ranked = getMethodLibrary()
+      .filter(isMethodFeasible)
+      .map((item) => {
+        const profileBoost = item.tags.some((tag) => state.profile.interests.includes(tag)) ? 4 : 0;
+        const globalScore = Number(personalGlobal[item.key] || 0) * 2.2;
+        const stateScore = Number(personalState[item.key] || 0) * 3.2;
+        const score = item.popularity / 20 + profileBoost + globalScore + stateScore;
+        return {
+          ...item,
+          score,
+          source: stateScore > 0 ? '当前状态偏好' : profileBoost > 0 ? '你的偏好' : '常用方法'
+        };
+      })
+      .sort((a, b) => b.score - a.score || b.popularity - a.popularity);
+
+    if (!ranked.length) return [];
+    if (offset > 0) {
+      const rotated = [];
+      for (let index = 0; index < Math.min(count, ranked.length); index += 1) {
+        rotated.push(ranked[(offset + index) % ranked.length]);
+      }
+      return rotated;
+    }
+
+    const result = ranked.slice(0, Math.min(2, count));
+    if (count >= 3 && ranked.length >= 3) {
+      const recentKeys = new Set(state.learning.history.slice(0, 4).map((entry) => entry.methodKey));
+      const chosenKeys = new Set(result.map((item) => item.key));
+      const exploration = ranked.find((item, index) => index >= 2 && !chosenKeys.has(item.key) && !recentKeys.has(item.key))
+        || ranked.find((item) => !chosenKeys.has(item.key))
+        || ranked[2];
+      result.push(exploration);
+    }
+    return result;
+  }
+
+  function getSuggestionTemplates() {
+    const adaptive = rankRecommendations(2, state.alertBatch * 2);
+    const reflection = getMethodLibrary().find((item) => item.key === 'write');
+    const items = reflection ? [...adaptive, reflection] : rankRecommendations(3, state.alertBatch * 3);
+    return items.map((item) => ({
+      ...item,
+      methodKey: item.key
+    }));
+  }
+
+  function saveLearning() {
+    try {
+      window.localStorage.setItem('sunpath-learning', JSON.stringify(state.learning));
+    } catch (error) {
+      console.warn('Learning storage is unavailable.', error);
+    }
+  }
+
+  function recordMethodSelection(methodKey) {
+    if (!methodKey) return;
+    const stateKey = getStateLearningKey();
+    state.learning.global[methodKey] = Number(state.learning.global[methodKey] || 0) + 1;
+    state.learning.byState[stateKey] ||= {};
+    state.learning.byState[stateKey][methodKey] = Number(state.learning.byState[stateKey][methodKey] || 0) + 1;
+    state.learning.history.unshift({
+      methodKey,
+      stateKey,
+      context: { ...state.context },
+      acceptedAt: new Date().toISOString()
+    });
+    state.learning.history = state.learning.history.slice(0, 30);
+    saveLearning();
+  }
+
+  function recordWeakRejection(methodKeys) {
+    const stateKey = getStateLearningKey();
+    methodKeys.forEach((methodKey) => {
+      if (!methodKey) return;
+      state.learning.global[methodKey] = Math.max(0, Number(state.learning.global[methodKey] || 0) - 0.15);
+      state.learning.byState[stateKey] ||= {};
+      state.learning.byState[stateKey][methodKey] = Math.max(
+        0,
+        Number(state.learning.byState[stateKey][methodKey] || 0) - 0.2
+      );
+    });
+    saveLearning();
+  }
+
+  function loadLearning() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('sunpath-learning') || 'null');
+      if (saved && typeof saved === 'object') {
+        state.learning = {
+          global: saved.global || {},
+          byState: saved.byState || {},
+          history: Array.isArray(saved.history) ? saved.history : []
+        };
+      }
+    } catch (error) {
+      console.warn('Learning storage is unavailable.', error);
+    }
   }
 
   function renderSuggestions() {
@@ -429,7 +529,8 @@
     state.selectedSuggestion = {
       title: first.title,
       duration: first.duration || 0,
-      action: first.action || 'timer'
+      action: first.action || 'timer',
+      methodKey: first.methodKey || first.key || ''
     };
     durationPicker.hidden = state.selectedSuggestion.action !== 'timer';
     selectedDurationLabel.textContent = `${Math.round((state.selectedSuggestion.duration || 60) / 60)} 分钟`;
@@ -621,11 +722,7 @@
     if (screenName === 'home' && !state.homeAlertShown) {
       window.setTimeout(() => {
         if (state.currentScreen !== 'home' || state.homeAlertShown) return;
-        if (state.context.source === 'none') {
-          showToast('检测到异常，先在对话补充近况');
-        } else {
-          showAbnormalAlert();
-        }
+        showAbnormalAlert();
       }, 700);
     }
     updateNav(topLevelScreens.has(screenName) ? screenName : '');
@@ -823,7 +920,8 @@
     state.selectedSuggestion = {
       title: button.dataset.title,
       duration: action === 'reflection' || action === 'chat' ? 0 : Number(button.dataset.duration || 300),
-      action
+      action,
+      methodKey: button.dataset.methodKey || ''
     };
 
     durationPicker.hidden = action !== 'timer';
@@ -847,6 +945,9 @@
   });
 
   startSuggestionButton.addEventListener('click', () => {
+    if (state.selectedSuggestion.methodKey && state.selectedSuggestion.methodKey !== 'shared') {
+      recordMethodSelection(state.selectedSuggestion.methodKey);
+    }
     if (state.selectedSuggestion.action === 'reflection') {
       navigate('reflection');
       return;
@@ -903,14 +1004,16 @@
   });
 
   dismissAlertButton.addEventListener('click', () => {
+    recordWeakRejection(state.lastRecommendationKeys);
     hideAbnormalAlert();
-    showToast('提醒已收起');
+    showToast('已记录这次没有采纳');
   });
 
   alertSuggestionButton.addEventListener('click', () => {
-    hideAbnormalAlert();
-    navigate('chat');
-    showToast('请在对话里补充当前情况');
+    recordWeakRejection(state.lastRecommendationKeys);
+    state.alertBatch = (state.alertBatch + 1) % 4;
+    renderAlertContent();
+    showToast('已换一批，并记录这次不采纳');
   });
 
   document.querySelectorAll('.metric-card').forEach((button) => {
@@ -967,11 +1070,6 @@
 
   saveProfileButton.addEventListener('click', () => {
     const profile = collectProfile();
-    if (!profile.interests.length) {
-      showToast('请至少选择一项喜欢的活动');
-      return;
-    }
-
     state.profile = profile;
     try {
       window.localStorage.setItem('sunpath-profile', JSON.stringify(profile));
@@ -1120,6 +1218,7 @@
         timer: { ...state.timer, intervalId: undefined },
         profile: { ...state.profile, interests: [...state.profile.interests] },
         context: { ...state.context },
+        learning: JSON.parse(JSON.stringify(state.learning)),
         sharedMethods: state.sharedMethods.map((item) => ({ ...item })),
         alertOpen: abnormalAlert.classList.contains('is-visible'),
         homeAlertShown: state.homeAlertShown
@@ -1128,6 +1227,7 @@
   };
 
   loadProfile();
+  loadLearning();
   loadSharedMethods();
   renderAlertContent();
   renderSuggestions();
