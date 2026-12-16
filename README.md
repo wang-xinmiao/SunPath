@@ -19,6 +19,22 @@
 - 状态、对话、轨迹、我的四项手表导航；
 - 42 mm、46 mm、圆表和深浅主题适配。
 
+## 在 GitHub 上在线预览
+
+GitHub 的文件页面只能查看源码，不能直接运行软件。启用 GitHub Pages 后，可使用浏览器在线打开：
+
+[https://wang-xinmiao.github.io/SunPath/](https://wang-xinmiao.github.io/SunPath/)
+
+首次启用方法：
+
+1. 打开 [Settings → Pages](https://github.com/wang-xinmiao/SunPath/settings/pages)；
+2. Build and deployment 选择 **Deploy from a branch**；
+3. Branch 选择 `main`，目录选择 `/ (root)`；
+4. 点击 Save；
+5. 等待约一分钟，再打开上面的预览链接。
+
+GitHub Pages 是公开网页，任何人都可以通过链接查看此交互原型。
+
 ## 手表端软件
 
 预览入口：[`app/preview.html`](app/preview.html)
