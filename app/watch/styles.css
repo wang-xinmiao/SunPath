@@ -1956,3 +1956,70 @@ html[data-shape="round"] .timer-ring {
     font-size: 16px;
   }
 }
+
+.alert-recommendations {
+  display: grid;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.alert-recommendation {
+  width: 100%;
+  min-height: 43px;
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(100, 216, 203, 0.25);
+  border-radius: 13px;
+  background: rgba(100, 216, 203, 0.09);
+  color: var(--text);
+  text-align: left;
+}
+
+.alert-recommendation > svg {
+  width: 17px;
+  height: 17px;
+  color: var(--mint);
+}
+
+.alert-recommendation strong {
+  overflow: hidden;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alert-recommendation span {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+
+.timer-ring {
+  width: min(45vh, 54vw, 182px);
+  min-width: 128px;
+}
+
+.timer-ring.is-breathing {
+  animation-name: ring-breath-compact;
+}
+
+.timer-ring.is-breathing .breath-orb {
+  animation-name: orb-breath-compact;
+}
+
+@keyframes ring-breath-compact {
+  0%, 100% { transform: scale(0.88); }
+  40% { transform: scale(1); }
+}
+
+@keyframes orb-breath-compact {
+  0%, 100% { transform: scale(0.82); }
+  40% { transform: scale(1); }
+}
+
+html[data-shape="round"] .timer-ring {
+  width: min(43vh, 51vw, 182px);
+}

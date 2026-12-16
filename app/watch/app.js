@@ -54,7 +54,7 @@
   const timerRingElement = document.getElementById('timerRing');
   const coreSuggestions = document.getElementById('coreSuggestions');
   const contextOptions = document.getElementById('contextOptions');
-  const alertContextOptions = document.getElementById('alertContextOptions');
+  const alertRecommendations = document.getElementById('alertRecommendations');
   const alertTitle = document.getElementById('alertTitle');
   const alertDescription = document.getElementById('alertDescription');
   const alertAdviceTitle = document.getElementById('alertAdviceTitle');
@@ -260,46 +260,87 @@
     return '当前场景未知';
   }
 
+  function renderAlertRecommendations() {
+    alertRecommendations.replaceChildren();
+    getSuggestionTemplates().slice(0, 3).forEach((item) => {
+      const button = document.createElement('button');
+      button.className = 'alert-recommendation';
+      button.type = 'button';
+      button.dataset.action = item.action || 'timer';
+      button.dataset.duration = String(item.duration || 0);
+      button.dataset.title = item.title;
+
+      const icon = document.createElement('i');
+      icon.dataset.lucide = item.icon || 'sparkles';
+      icon.setAttribute('aria-hidden', 'true');
+
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+
+      const meta = document.createElement('span');
+      meta.textContent = item.action === 'reflection'
+        ? '输入'
+        : item.action === 'chat'
+          ? '补充'
+          : `${Math.round((item.duration || 60) / 60)} 分钟`;
+
+      button.append(icon, title, meta);
+      button.addEventListener('click', () => {
+        hideAbnormalAlert();
+        if (button.dataset.action === 'reflection') {
+          navigate('reflection');
+        } else if (button.dataset.action === 'chat') {
+          navigate('chat');
+        } else {
+          startTimer(Number(button.dataset.duration), button.dataset.title);
+        }
+      });
+      alertRecommendations.append(button);
+    });
+    refreshIcons();
+  }
+
   function renderAlertContent() {
     const contextKnown = state.context.source !== 'none';
     if (!contextKnown) {
-      alertTitle.textContent = '先确认现在的场景';
-      alertDescription.textContent = '压力偏高、HRV 偏低。补充场景后，再给出合适建议。';
-      alertAdviceTitle.textContent = '你现在在哪里？';
-      alertAdviceText.textContent = '先排除不适合当前环境的动作。';
-      alertContextOptions.hidden = false;
-      alertSuggestionButton.hidden = true;
+      alertTitle.textContent = '检测到生理异常';
+      alertDescription.textContent = '压力偏高、HRV 偏低。当前还缺少对话中的情境信息。';
+      alertAdviceTitle.textContent = '先补充近况';
+      alertAdviceText.textContent = '请在对话里说明现在的情况，系统不会在这里收集情境。';
+      alertRecommendations.replaceChildren();
+      alertSuggestionButton.hidden = false;
+      alertSuggestionButton.querySelector('span').textContent = '去对话补充';
       return;
     }
 
-    alertSuggestionButton.hidden = false;
-    alertSuggestionButton.querySelector('span').textContent = '查看合适建议';
+    alertSuggestionButton.hidden = true;
+    renderAlertRecommendations();
 
     if (state.context.event === 'study' && state.context.movement === 'seated') {
       alertTitle.textContent = '可能是备考累积压力';
       alertDescription.textContent = '结合备考和不离座情境，更像持续专注后的恢复不足。';
-      alertAdviceTitle.textContent = '不建议外出散步';
-      alertAdviceText.textContent = '可以坐着呼吸 2 分钟，或做肩颈拉伸。';
+      alertAdviceTitle.textContent = '可行性判断';
+      alertAdviceText.textContent = '排除外出散步，优先选择不离座的恢复方式。';
     } else if (state.context.event === 'relation') {
       alertTitle.textContent = '可能是关系事件带来的情绪波动';
-      alertDescription.textContent = '先承接情绪，不必马上解决全部问题。';
-      alertAdviceTitle.textContent = '先做一件小事';
-      alertAdviceText.textContent = '呼吸 1 分钟，或写下最在意的一件事。';
+      alertDescription.textContent = '结合近期关系困扰，先承接情绪，不必马上解决全部问题。';
+      alertAdviceTitle.textContent = '可行性判断';
+      alertAdviceText.textContent = '优先选择呼吸和简短记录。';
     } else if (state.context.event === 'sleep') {
       alertTitle.textContent = '可能与睡眠不足有关';
-      alertDescription.textContent = '当前状态更像疲劳叠加恢复不足。';
-      alertAdviceTitle.textContent = '先降低刺激';
-      alertAdviceText.textContent = '闭眼休息 5 分钟，暂缓高强度任务。';
+      alertDescription.textContent = '结合睡眠问题，当前更像疲劳叠加恢复不足。';
+      alertAdviceTitle.textContent = '可行性判断';
+      alertAdviceText.textContent = '优先降低刺激，避免高强度任务。';
     } else if (state.context.movement === 'walk') {
       alertTitle.textContent = '可能处于紧张与恢复不足';
-      alertDescription.textContent = '压力偏高、HRV 偏低，且你现在方便走动。';
-      alertAdviceTitle.textContent = '可以先慢走';
-      alertAdviceText.textContent = '慢走 5 分钟，保持能轻松说话的节奏。';
+      alertDescription.textContent = '结合你当前方便走动，短时活动是可行的。';
+      alertAdviceTitle.textContent = '可行性判断';
+      alertAdviceText.textContent = '优先慢走或呼吸，强度保持轻松。';
     } else {
       alertTitle.textContent = '可能处于紧张与恢复不足';
-      alertDescription.textContent = `结合“${getScenarioLabel()}”，先选择低打扰的恢复方式。`;
-      alertAdviceTitle.textContent = '先缓下来';
-      alertAdviceText.textContent = '做 2 分钟呼吸，再决定下一步。';
+      alertDescription.textContent = `结合“${getScenarioLabel()}”，已排除不适合当前场景的动作。`;
+      alertAdviceTitle.textContent = '可行性判断';
+      alertAdviceText.textContent = '下面给出当前最合适的选择。';
     }
   }
 
@@ -438,6 +479,12 @@
     renderAlertContent();
     renderSuggestions();
 
+    if (state.context.source !== 'none' && !state.homeAlertShown) {
+      window.setTimeout(() => {
+        if (!state.homeAlertShown) showAbnormalAlert();
+      }, 650);
+    }
+
     if (!silent) {
       appendAssistantMessage(state.context.movement === 'seated'
         ? `已记住：${getScenarioLabel()}。不会推荐需要外出的活动。`
@@ -573,7 +620,12 @@
 
     if (screenName === 'home' && !state.homeAlertShown) {
       window.setTimeout(() => {
-        if (state.currentScreen === 'home' && !state.homeAlertShown) showAbnormalAlert();
+        if (state.currentScreen !== 'home' || state.homeAlertShown) return;
+        if (state.context.source === 'none') {
+          showToast('检测到异常，先在对话补充近况');
+        } else {
+          showAbnormalAlert();
+        }
       }, 700);
     }
     updateNav(topLevelScreens.has(screenName) ? screenName : '');
@@ -839,14 +891,9 @@
       if (button.dataset.contextEvent) patch.event = button.dataset.contextEvent;
 
       applyContext(patch, { silent: true });
-      if (button.closest('#alertContextOptions')) {
-        renderAlertContent();
-        showToast('已按当前场景调整建议');
-      } else {
-        appendAssistantMessage(state.context.movement === 'seated'
-          ? `已记住：${getScenarioLabel()}。不会推荐需要外出的活动。`
-          : `已记住：${getScenarioLabel()}。建议已调整。`);
-      }
+      appendAssistantMessage(state.context.movement === 'seated'
+        ? `已记住：${getScenarioLabel()}。不会推荐需要外出的活动。`
+        : `已记住：${getScenarioLabel()}。建议已调整。`);
     });
   });
 
@@ -862,7 +909,8 @@
 
   alertSuggestionButton.addEventListener('click', () => {
     hideAbnormalAlert();
-    navigate('suggestion');
+    navigate('chat');
+    showToast('请在对话里补充当前情况');
   });
 
   document.querySelectorAll('.metric-card').forEach((button) => {

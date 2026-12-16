@@ -34,11 +34,21 @@ const previewUrl = pathToFileURL(path.resolve(__dirname, '../app/preview.html'))
   await page.waitForTimeout(250);
   assert.equal(await frame.locator('.metric-card').count(), 9);
   assert.equal(await frame.locator('#cycleMetric').isHidden(), true);
+  await page.waitForTimeout(800);
+  assert.equal((await frame.evaluate(() => window.SunPathDemo.getState())).alertOpen, false);
+
+  await frame.locator('.nav-button[data-go="chat"]').click();
+  await frame.locator('#contextOptions [data-context-location="library"]').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().alertOpen);
-  await frame.locator('#alertContextOptions [data-context-location="library"]').click();
-  assert.equal(await frame.locator('#alertAdviceTitle').textContent(), '不建议外出散步');
-  assert.match(await frame.locator('#alertAdviceText').textContent(), /坐着|肩颈/);
-  await frame.locator('#dismissAlertButton').click();
+  assert.equal(await frame.locator('#alertRecommendations .alert-recommendation').count(), 3);
+  assert.doesNotMatch(await frame.locator('#alertRecommendations').textContent(), /散步|慢走/);
+  assert.match(await frame.locator('#alertAdviceText').textContent(), /排除外出散步/);
+  await frame.locator('#alertRecommendations .alert-recommendation').first().click();
+  await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'timer');
+  await frame.locator('#endTimerButton').click();
+  await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'mood');
+  await page.locator('[data-screen="home"]').click();
+  await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'home');
   assert.equal(await frame.locator('i[data-lucide]').count(), 0, 'unresolved Lucide icon placeholder');
 
   await frame.locator('.nav-button[data-go="profile"]').click();
