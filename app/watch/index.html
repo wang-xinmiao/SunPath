@@ -26,7 +26,7 @@
           <img class="onboarding-mark" src="./assets/sunpath-mark.svg" alt="">
           <span class="section-kicker">欢迎使用</span>
           <h1>心晴轨迹</h1>
-          <p>先注册或登录，让情绪支持和缓解方法更贴合你。</p>
+          <p>注册或登录后，建议会更贴合你。</p>
           <div class="auth-actions">
             <button class="primary-action" type="button" data-register data-go="profile">
               <span>注册新账号</span>
@@ -38,7 +38,7 @@
             </button>
             <button class="text-action" id="demoButton" type="button">先体验演示</button>
           </div>
-          <p class="privacy-note"><i data-lucide="shield-check" aria-hidden="true"></i><span>敏感数据默认本地优先，你可以随时查看和删除。</span></p>
+          <p class="privacy-note"><i data-lucide="shield-check" aria-hidden="true"></i><span>敏感数据本地优先，可随时删除。</span></p>
         </div>
       </section>
 
@@ -142,14 +142,18 @@
           </button>
 
           <section class="conversation" id="conversation" aria-live="polite">
-            <div class="message user-message">
-              <p>下周要考试，有点学不进去。</p>
-              <span>刚刚</span>
-            </div>
             <div class="message assistant-message">
-              <p>听起来最近的节奏很紧。想先休息 5 分钟，还是一起整理最着急的事？</p>
+              <p>用语音说一件最近的事，我会调整现在的建议。</p>
             </div>
           </section>
+
+          <div class="context-options" id="contextOptions" aria-label="补充当前情况">
+            <button type="button" data-context-location="library" data-context-movement="seated" data-context-event="study">在图书馆</button>
+            <button type="button" data-context-location="dorm" data-context-movement="seated">在宿舍</button>
+            <button type="button" data-context-location="outdoor" data-context-movement="walk">方便外出</button>
+            <button type="button" data-context-event="relation">关系困扰</button>
+            <button type="button" data-context-event="sleep">睡眠问题</button>
+          </div>
 
           <div class="quick-reply-grid">
             <button type="button" data-go="suggestion">先休息一下</button>
@@ -202,7 +206,7 @@
             </div>
           </div>
 
-          <div class="suggestion-list" role="radiogroup" aria-label="选择调节方案">
+          <div class="suggestion-list" id="coreSuggestions" role="radiogroup" aria-label="选择调节方案">
             <button class="suggestion-card is-selected" type="button" role="radio" aria-checked="true" data-duration="60" data-title="一分钟呼吸">
               <span class="suggestion-icon"><i data-lucide="wind" aria-hidden="true"></i></span>
               <span class="suggestion-copy"><strong>一分钟呼吸</strong><small>先降低身体的紧绷感</small></span>
@@ -262,7 +266,7 @@
             <div><span class="section-kicker">文字或语音记录</span><h1>写下最焦虑的事</h1></div>
           </div>
 
-          <p class="reflection-tip">不用写得完整，抓住最让你放不下的那一件事就可以。</p>
+          <p class="reflection-tip">只写最让你放不下的一件事。</p>
 
           <button class="voice-orb small-voice" id="reflectionVoiceButton" type="button" aria-label="语音记录焦虑事件">
             <i data-lucide="mic" aria-hidden="true"></i>
@@ -343,7 +347,7 @@
             <div>
               <span class="section-kicker">我的</span>
               <h1>完善个性化信息</h1>
-              <p>用于推荐你喜欢的跑步、唱歌、冥想等调节方式。</p>
+              <p>用于匹配你喜欢的调节方式。</p>
             </div>
           </div>
 
@@ -376,10 +380,6 @@
                 <span>学校 / 年级</span>
                 <input id="profileSchool" type="text" maxlength="24" placeholder="例如：某某大学大三">
               </label>
-              <label class="watch-field">
-                <span>OPPO 手表型号</span>
-                <input id="profileWatchModel" type="text" maxlength="30" placeholder="例如：OPPO Watch 3">
-              </label>
             </div>
           </section>
 
@@ -388,7 +388,7 @@
               <i data-lucide="sparkles" aria-hidden="true"></i>
               <strong>我喜欢的调节方式</strong>
             </div>
-            <p class="profile-tip">至少选择一项，推荐会优先考虑这些活动。</p>
+            <p class="profile-tip">至少选择一项。</p>
             <div class="preference-grid" id="interestGrid">
               <button class="preference-chip" type="button" data-interest="跑步" aria-pressed="false"><i data-lucide="footprints" aria-hidden="true"></i><span>跑步</span></button>
               <button class="preference-chip" type="button" data-interest="唱歌" aria-pressed="false"><i data-lucide="mic-2" aria-hidden="true"></i><span>唱歌</span></button>
@@ -469,13 +469,20 @@
         <div class="alert-symbol"><i data-lucide="triangle-alert" aria-hidden="true"></i></div>
         <span class="section-kicker">检测到持续异常</span>
         <h2 id="alertTitle">可能处于紧张与恢复不足</h2>
-        <p>压力连续 24 分钟偏高，同时 HRV 低于你的个人基线。它也可能与运动、说话或佩戴状态有关。</p>
+        <p id="alertDescription">压力偏高、HRV 偏低。还需要一点情境，才能给出合适建议。</p>
         <div class="alert-evidence">
           <span>压力 72</span><span>HRV -18%</span><span>睡眠 6h 18m</span>
         </div>
         <div class="alert-advice">
-          <strong>建议现在先做一件事</strong>
-          <span>离开屏幕 5 分钟，做一分钟缓慢呼吸；若持续不适，请暂停运动并咨询正规医疗渠道。</span>
+          <strong id="alertAdviceTitle">你现在在哪里？</strong>
+          <span id="alertAdviceText">选一个场景，我会排除不合适的建议。</span>
+        </div>
+        <div class="alert-context-options" id="alertContextOptions" aria-label="选择当前场景">
+          <button type="button" data-context-location="library" data-context-movement="seated" data-context-event="study">图书馆</button>
+          <button type="button" data-context-location="dorm" data-context-movement="seated">宿舍</button>
+          <button type="button" data-context-location="outdoor" data-context-movement="walk">方便外出</button>
+          <button type="button" data-context-event="relation">关系困扰</button>
+          <button type="button" data-context-event="sleep">睡眠问题</button>
         </div>
         <div class="alert-actions">
           <button class="primary-action compact-action" id="alertSuggestionButton" type="button"><span>查看改进</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>

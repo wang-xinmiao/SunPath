@@ -30,7 +30,6 @@
   const saveProfileButton = document.getElementById('saveProfileButton');
   const profileName = document.getElementById('profileName');
   const profileSchool = document.getElementById('profileSchool');
-  const profileWatchModel = document.getElementById('profileWatchModel');
   const profileDisplayName = document.querySelector('.profile-hero h1');
   const customInterest = document.getElementById('customInterest');
   const addInterestButton = document.getElementById('addInterestButton');
@@ -53,6 +52,13 @@
   const cycleMetric = document.getElementById('cycleMetric');
   const cycleSettingRow = document.getElementById('cycleSettingRow');
   const timerRingElement = document.getElementById('timerRing');
+  const coreSuggestions = document.getElementById('coreSuggestions');
+  const contextOptions = document.getElementById('contextOptions');
+  const alertContextOptions = document.getElementById('alertContextOptions');
+  const alertTitle = document.getElementById('alertTitle');
+  const alertDescription = document.getElementById('alertDescription');
+  const alertAdviceTitle = document.getElementById('alertAdviceTitle');
+  const alertAdviceText = document.getElementById('alertAdviceText');
 
   const topLevelScreens = new Set(['home', 'chat', 'review', 'profile']);
   const state = {
@@ -75,12 +81,17 @@
     profile: {
       name: '',
       school: '',
-      watchModel: '',
       gender: 'female',
       interests: ['冥想'],
       personalization: true,
       cycle: true,
       analytics: false
+    },
+    context: {
+      event: 'unknown',
+      location: 'unknown',
+      movement: 'unknown',
+      source: 'none'
     },
     sharedMethods: [
       {
@@ -115,6 +126,7 @@
 
   function showAbnormalAlert() {
     state.homeAlertShown = true;
+    renderAlertContent();
     abnormalAlert.classList.add('is-visible');
     abnormalAlert.setAttribute('aria-hidden', 'false');
     window.setTimeout(() => dismissAlertButton.focus(), 80);
@@ -123,6 +135,16 @@
   function hideAbnormalAlert() {
     abnormalAlert.classList.remove('is-visible');
     abnormalAlert.setAttribute('aria-hidden', 'true');
+  }
+
+  function appendUserMessage(text) {
+    const message = document.createElement('div');
+    message.className = 'message user-message';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    message.append(paragraph);
+    conversation.append(message);
+    conversation.scrollTop = conversation.scrollHeight;
   }
 
   function appendAssistantMessage(text) {
@@ -144,7 +166,6 @@
     return {
       name: profileName.value.trim(),
       school: profileSchool.value.trim(),
-      watchModel: profileWatchModel.value.trim(),
       gender: state.profile.gender || 'female',
       interests: getSelectedInterests(),
       personalization: document.getElementById('personalizationToggle').checked,
@@ -156,7 +177,6 @@
   function applyProfileToForm(profile) {
     profileName.value = profile.name || '';
     profileSchool.value = profile.school || '';
-    profileWatchModel.value = profile.watchModel || '';
     document.querySelectorAll('[data-gender]').forEach((button) => {
       const selected = button.dataset.gender === profile.gender;
       button.classList.toggle('is-selected', selected);
@@ -183,9 +203,17 @@
     if (!showCycle) document.getElementById('cycleToggle').checked = false;
   }
 
+  function isMethodAllowed(item) {
+    const text = `${item.method} ${item.mood}`;
+    if (state.context.movement === 'seated' && /走|跑|散步|户外|操场/.test(text)) return false;
+    if (state.context.event === 'sleep' && /咖啡|剧烈|兴奋/.test(text)) return false;
+    return true;
+  }
+
   function renderCommunitySuggestions() {
     communitySuggestions.replaceChildren();
-    state.sharedMethods.slice(0, 2).forEach((item) => {
+    const visibleMethods = state.sharedMethods.filter(isMethodAllowed);
+    visibleMethods.slice(0, 2).forEach((item) => {
       const button = document.createElement('button');
       button.className = 'community-item';
       button.type = 'button';
@@ -219,8 +247,259 @@
 
       communitySuggestions.append(button);
     });
-    communityCount.textContent = `${state.sharedMethods.length} 条`;
+    communityCount.textContent = `${visibleMethods.length} 条`;
     refreshIcons();
+  }
+
+  function getScenarioLabel() {
+    if (state.context.location === 'library' || (state.context.event === 'study' && state.context.movement === 'seated')) return '图书馆备考';
+    if (state.context.location === 'dorm') return '宿舍';
+    if (state.context.movement === 'walk') return '方便走动';
+    if (state.context.event === 'relation') return '关系困扰';
+    if (state.context.event === 'sleep') return '睡眠问题';
+    return '当前场景未知';
+  }
+
+  function renderAlertContent() {
+    const contextKnown = state.context.source !== 'none';
+    if (!contextKnown) {
+      alertTitle.textContent = '先确认现在的场景';
+      alertDescription.textContent = '压力偏高、HRV 偏低。补充场景后，再给出合适建议。';
+      alertAdviceTitle.textContent = '你现在在哪里？';
+      alertAdviceText.textContent = '先排除不适合当前环境的动作。';
+      alertContextOptions.hidden = false;
+      alertSuggestionButton.hidden = true;
+      return;
+    }
+
+    alertSuggestionButton.hidden = false;
+    alertSuggestionButton.querySelector('span').textContent = '查看合适建议';
+
+    if (state.context.event === 'study' && state.context.movement === 'seated') {
+      alertTitle.textContent = '可能是备考累积压力';
+      alertDescription.textContent = '结合备考和不离座情境，更像持续专注后的恢复不足。';
+      alertAdviceTitle.textContent = '不建议外出散步';
+      alertAdviceText.textContent = '可以坐着呼吸 2 分钟，或做肩颈拉伸。';
+    } else if (state.context.event === 'relation') {
+      alertTitle.textContent = '可能是关系事件带来的情绪波动';
+      alertDescription.textContent = '先承接情绪，不必马上解决全部问题。';
+      alertAdviceTitle.textContent = '先做一件小事';
+      alertAdviceText.textContent = '呼吸 1 分钟，或写下最在意的一件事。';
+    } else if (state.context.event === 'sleep') {
+      alertTitle.textContent = '可能与睡眠不足有关';
+      alertDescription.textContent = '当前状态更像疲劳叠加恢复不足。';
+      alertAdviceTitle.textContent = '先降低刺激';
+      alertAdviceText.textContent = '闭眼休息 5 分钟，暂缓高强度任务。';
+    } else if (state.context.movement === 'walk') {
+      alertTitle.textContent = '可能处于紧张与恢复不足';
+      alertDescription.textContent = '压力偏高、HRV 偏低，且你现在方便走动。';
+      alertAdviceTitle.textContent = '可以先慢走';
+      alertAdviceText.textContent = '慢走 5 分钟，保持能轻松说话的节奏。';
+    } else {
+      alertTitle.textContent = '可能处于紧张与恢复不足';
+      alertDescription.textContent = `结合“${getScenarioLabel()}”，先选择低打扰的恢复方式。`;
+      alertAdviceTitle.textContent = '先缓下来';
+      alertAdviceText.textContent = '做 2 分钟呼吸，再决定下一步。';
+    }
+  }
+
+  function createSuggestionButton(item, selected = false) {
+    const button = document.createElement('button');
+    button.className = `suggestion-card${selected ? ' is-selected' : ''}`;
+    button.type = 'button';
+    button.setAttribute('role', 'radio');
+    button.setAttribute('aria-checked', String(selected));
+    button.dataset.title = item.title;
+    button.dataset.duration = String(item.duration || 0);
+    button.dataset.action = item.action || 'timer';
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'suggestion-icon';
+    const icon = document.createElement('i');
+    icon.dataset.lucide = item.icon || 'sparkles';
+    icon.setAttribute('aria-hidden', 'true');
+    iconWrap.append(icon);
+
+    const copy = document.createElement('span');
+    copy.className = 'suggestion-copy';
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    const detail = document.createElement('small');
+    detail.textContent = item.detail;
+    copy.append(title, detail);
+
+    const duration = document.createElement('span');
+    duration.className = 'duration';
+    duration.textContent = item.action === 'reflection' ? '文字 / 语音' : item.action === 'chat' ? '点选补充' : `${Math.round((item.duration || 60) / 60)} 分钟`;
+
+    button.append(iconWrap, copy, duration);
+    return button;
+  }
+
+  function getSuggestionTemplates() {
+    const { event, movement } = state.context;
+
+    if (event === 'study' && movement === 'seated') {
+      return [
+        { title: '2 分钟呼吸', detail: '不离座，降低紧绷', duration: 120, icon: 'wind' },
+        { title: '肩颈拉伸', detail: '缓解久坐僵硬', duration: 120, icon: 'person-standing' },
+        { title: '写下最焦虑的事', detail: '把担心变成一项任务', action: 'reflection', icon: 'notebook-pen' }
+      ];
+    }
+
+    if (event === 'relation') {
+      return [
+        { title: '1 分钟呼吸', detail: '先让身体慢下来', duration: 60, icon: 'wind' },
+        { title: '写下最焦虑的事', detail: '只写最在意的一件事', action: 'reflection', icon: 'notebook-pen' },
+        { title: '给信任的人发消息', detail: '选择短句模板', action: 'chat', icon: 'messages-square' }
+      ];
+    }
+
+    if (event === 'sleep') {
+      return [
+        { title: '闭眼休息', detail: '降低屏幕刺激', duration: 300, icon: 'moon-star' },
+        { title: '2 分钟呼吸', detail: '帮助恢复节奏', duration: 120, icon: 'wind' },
+        { title: '写下最焦虑的事', detail: '清空脑中的待办', action: 'reflection', icon: 'notebook-pen' }
+      ];
+    }
+
+    if (movement === 'walk') {
+      return [
+        { title: '慢走 5 分钟', detail: '保持轻松步调', duration: 300, icon: 'footprints' },
+        { title: '1 分钟呼吸', detail: '走动前后都可以做', duration: 60, icon: 'wind' },
+        { title: '写下最焦虑的事', detail: '边走边想后记录', action: 'reflection', icon: 'notebook-pen' }
+      ];
+    }
+
+    return [
+      { title: '2 分钟呼吸', detail: '现在就能开始', duration: 120, icon: 'wind' },
+      { title: '写下最焦虑的事', detail: '文字或语音输入', action: 'reflection', icon: 'notebook-pen' },
+      { title: '补充当前场景', detail: '让建议更合适', action: 'chat', icon: 'message-circle' }
+    ];
+  }
+
+  function renderSuggestions() {
+    coreSuggestions.replaceChildren();
+    getSuggestionTemplates().forEach((item, index) => {
+      coreSuggestions.append(createSuggestionButton(item, index === 0));
+    });
+
+    const first = getSuggestionTemplates()[0];
+    state.selectedSuggestion = {
+      title: first.title,
+      duration: first.duration || 0,
+      action: first.action || 'timer'
+    };
+    durationPicker.hidden = state.selectedSuggestion.action !== 'timer';
+    selectedDurationLabel.textContent = `${Math.round((state.selectedSuggestion.duration || 60) / 60)} 分钟`;
+    startSuggestionButton.querySelector('span').textContent = state.selectedSuggestion.action === 'reflection'
+      ? '开始写下最焦虑的事'
+      : state.selectedSuggestion.action === 'chat'
+        ? '去补充当前情况'
+        : `开始${state.selectedSuggestion.title}`;
+    refreshIcons();
+    renderCommunitySuggestions();
+  }
+
+  function inferContextFromText(text) {
+    const value = text.toLowerCase();
+    const patch = { source: 'conversation' };
+
+    if (/考试|备考|复习|论文|学习|背书|自习|图书馆/.test(value)) patch.event = 'study';
+    if (/室友|朋友|吵架|分手|恋爱|家人|家里|关系/.test(value)) patch.event = 'relation';
+    if (/失眠|睡不着|熬夜|睡眠|很困/.test(value)) patch.event = 'sleep';
+    if (/图书馆|自习室/.test(value)) {
+      patch.location = 'library';
+      patch.movement = 'seated';
+    }
+    if (/宿舍/.test(value)) {
+      patch.location = 'dorm';
+      patch.movement = 'seated';
+    }
+    if (/操场|外面|户外|散步|走路|走走/.test(value)) {
+      patch.location = 'outdoor';
+      patch.movement = 'walk';
+    }
+    if (/不能走|离不开|不方便走|坐着|不离座/.test(value)) patch.movement = 'seated';
+
+    return patch;
+  }
+
+  function applyContext(patch, options = {}) {
+    const { silent = false } = options;
+    state.context = { ...state.context, ...patch };
+
+    document.querySelectorAll('[data-context-location], [data-context-event]').forEach((button) => {
+      const selected = (button.dataset.contextLocation && button.dataset.contextLocation === state.context.location)
+        || (button.dataset.contextEvent && button.dataset.contextEvent === state.context.event);
+      button.classList.toggle('is-selected', Boolean(selected));
+    });
+
+    renderAlertContent();
+    renderSuggestions();
+
+    if (!silent) {
+      appendAssistantMessage(state.context.movement === 'seated'
+        ? `已记住：${getScenarioLabel()}。不会推荐需要外出的活动。`
+        : `已记住：${getScenarioLabel()}。建议已调整。`);
+    }
+  }
+
+  function analyzeConversationText(text, options = {}) {
+    const { appendUser = true } = options;
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    if (appendUser) appendUserMessage(trimmed);
+    const patch = inferContextFromText(trimmed);
+    const hasSignal = Object.keys(patch).some((key) => key !== 'source');
+    applyContext(patch, { silent: true });
+
+    if (!hasSignal) {
+      appendAssistantMessage('我还需要一点场景。点下面的选项就可以。');
+    } else if (state.context.event === 'study' && state.context.movement === 'seated') {
+      appendAssistantMessage('更像备考累积压力。当前建议会避开外出散步。');
+    } else if (state.context.event === 'relation') {
+      appendAssistantMessage('更像关系事件带来的情绪波动。先承接情绪。');
+    } else if (state.context.event === 'sleep') {
+      appendAssistantMessage('更像睡眠不足叠加疲劳。先降低刺激。');
+    } else {
+      appendAssistantMessage('已根据你的场景调整建议。');
+    }
+  }
+
+  function startConversationRecognition() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      window.setTimeout(() => {
+        voiceButton.classList.remove('is-listening');
+        voiceButton.querySelector('span').textContent = '按这里说话';
+        analyzeConversationText('我在图书馆备考，不方便出去走动。');
+        showToast('演示语音已分析');
+      }, 1100);
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = 'zh-CN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      analyzeConversationText(transcript);
+    };
+
+    recognition.onerror = () => {
+      showToast('没有识别到语音，可点选下面的场景');
+    };
+
+    recognition.onend = () => {
+      voiceButton.classList.remove('is-listening');
+      voiceButton.querySelector('span').textContent = '按这里说话';
+    };
+
+    recognition.start();
   }
 
   function loadSharedMethods() {
@@ -478,26 +757,29 @@
     window.setTimeout(() => navigate('chat'), 320);
   });
 
-  document.querySelectorAll('.suggestion-card').forEach((button) => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('.suggestion-card').forEach((item) => {
-        const selected = item === button;
-        item.classList.toggle('is-selected', selected);
-        item.setAttribute('aria-checked', String(selected));
-      });
+  coreSuggestions.addEventListener('click', (event) => {
+    const button = event.target.closest('.suggestion-card');
+    if (!button) return;
 
-      const action = button.dataset.action || 'timer';
-      state.selectedSuggestion = {
-        title: button.dataset.title,
-        duration: action === 'reflection' ? 0 : Number(button.dataset.duration || 300),
-        action
-      };
-
-      durationPicker.hidden = action === 'reflection';
-      startSuggestionButton.querySelector('span').textContent = action === 'reflection'
-        ? '开始写下最焦虑的事'
-        : `开始${state.selectedSuggestion.title}`;
+    coreSuggestions.querySelectorAll('.suggestion-card').forEach((item) => {
+      const selected = item === button;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-checked', String(selected));
     });
+
+    const action = button.dataset.action || 'timer';
+    state.selectedSuggestion = {
+      title: button.dataset.title,
+      duration: action === 'reflection' || action === 'chat' ? 0 : Number(button.dataset.duration || 300),
+      action
+    };
+
+    durationPicker.hidden = action !== 'timer';
+    startSuggestionButton.querySelector('span').textContent = action === 'reflection'
+      ? '开始写下最焦虑的事'
+      : action === 'chat'
+        ? '去补充当前情况'
+        : `开始${state.selectedSuggestion.title}`;
   });
 
   document.querySelectorAll('[data-minutes]').forEach((button) => {
@@ -515,6 +797,11 @@
   startSuggestionButton.addEventListener('click', () => {
     if (state.selectedSuggestion.action === 'reflection') {
       navigate('reflection');
+      return;
+    }
+    if (state.selectedSuggestion.action === 'chat') {
+      navigate('chat');
+      showToast('点选场景或用语音补充');
       return;
     }
     startTimer(state.selectedSuggestion.duration, state.selectedSuggestion.title);
@@ -541,14 +828,26 @@
   voiceButton.addEventListener('click', () => {
     const listening = voiceButton.classList.toggle('is-listening');
     voiceButton.querySelector('span').textContent = listening ? '正在听…' : '按这里说话';
+    if (listening) startConversationRecognition();
+  });
 
-    if (listening) {
-      window.setTimeout(() => {
-        voiceButton.classList.remove('is-listening');
-        voiceButton.querySelector('span').textContent = '按这里说话';
-        showToast('已经把这段话保存为情境摘要');
-      }, 1800);
-    }
+  document.querySelectorAll('[data-context-location], [data-context-event]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const patch = { source: button.closest('#alertContextOptions') ? 'alert' : 'conversation' };
+      if (button.dataset.contextLocation) patch.location = button.dataset.contextLocation;
+      if (button.dataset.contextMovement) patch.movement = button.dataset.contextMovement;
+      if (button.dataset.contextEvent) patch.event = button.dataset.contextEvent;
+
+      applyContext(patch, { silent: true });
+      if (button.closest('#alertContextOptions')) {
+        renderAlertContent();
+        showToast('已按当前场景调整建议');
+      } else {
+        appendAssistantMessage(state.context.movement === 'seated'
+          ? `已记住：${getScenarioLabel()}。不会推荐需要外出的活动。`
+          : `已记住：${getScenarioLabel()}。建议已调整。`);
+      }
+    });
   });
 
   document.getElementById('organizeButton')?.addEventListener('click', () => {
@@ -772,6 +1071,7 @@
         selectedSuggestion: { ...state.selectedSuggestion },
         timer: { ...state.timer, intervalId: undefined },
         profile: { ...state.profile, interests: [...state.profile.interests] },
+        context: { ...state.context },
         sharedMethods: state.sharedMethods.map((item) => ({ ...item })),
         alertOpen: abnormalAlert.classList.contains('is-visible'),
         homeAlertShown: state.homeAlertShown
@@ -781,6 +1081,8 @@
 
   loadProfile();
   loadSharedMethods();
+  renderAlertContent();
+  renderSuggestions();
   updateClock();
   window.setInterval(updateClock, 30000);
   updateTimerDisplay();

@@ -35,6 +35,9 @@ const previewUrl = pathToFileURL(path.resolve(__dirname, '../app/preview.html'))
   assert.equal(await frame.locator('.metric-card').count(), 9);
   assert.equal(await frame.locator('#cycleMetric').isHidden(), true);
   await frame.waitForFunction(() => window.SunPathDemo.getState().alertOpen);
+  await frame.locator('#alertContextOptions [data-context-location="library"]').click();
+  assert.equal(await frame.locator('#alertAdviceTitle').textContent(), '不建议外出散步');
+  assert.match(await frame.locator('#alertAdviceText').textContent(), /坐着|肩颈/);
   await frame.locator('#dismissAlertButton').click();
   assert.equal(await frame.locator('i[data-lucide]').count(), 0, 'unresolved Lucide icon placeholder');
 
@@ -60,16 +63,18 @@ const previewUrl = pathToFileURL(path.resolve(__dirname, '../app/preview.html'))
 
   await frame.locator('.quick-reply-grid [data-go="suggestion"]').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'suggestion');
-  await frame.locator('.suggestion-card').nth(2).click();
+  assert.doesNotMatch(await frame.locator('#coreSuggestions').textContent(), /散步|慢走/);
+  await frame.locator('.suggestion-card[data-action="reflection"]').click();
   assert.equal(await frame.locator('#durationPicker').isHidden(), true);
   await frame.locator('#startSuggestionButton').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'reflection');
   await frame.locator('#reflectionText').fill('我担心明天的考试发挥不好。');
   await frame.locator('#saveReflectionButton').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'chat');
+  assert.equal((await frame.evaluate(() => window.SunPathDemo.getState())).context.event, 'study');
 
   await frame.locator('.quick-reply-grid [data-go="suggestion"]').click();
-  await frame.locator('.suggestion-card').first().click();
+  await frame.locator('.suggestion-card', { hasText: '呼吸' }).first().click();
   await frame.locator('[data-minutes="1"]').click();
   await frame.locator('#startSuggestionButton').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'timer');

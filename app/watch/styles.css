@@ -1874,3 +1874,85 @@ html[data-shape="round"] .timer-ring {
 [hidden] {
   display: none !important;
 }
+
+.context-options,
+.alert-context-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.context-options {
+  margin: 9px 0 4px;
+}
+
+.context-options button,
+.alert-context-options button {
+  min-height: 31px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 720;
+}
+
+.context-options button.is-selected,
+.alert-context-options button.is-selected {
+  border-color: rgba(100, 216, 203, 0.5);
+  background: rgba(100, 216, 203, 0.12);
+  color: var(--mint);
+}
+
+.alert-context-options {
+  margin-top: 9px;
+}
+
+.alert-sheet > p {
+  max-width: 34em;
+}
+
+.alert-sheet h2 {
+  max-width: 16em;
+}
+
+.message {
+  max-width: 94%;
+}
+
+.message p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.profile-hero p,
+.profile-tip,
+.reflection-tip,
+.onboarding-view > p:not(.privacy-note) {
+  max-width: 28em;
+}
+
+.suggestion-copy strong,
+.suggestion-copy small {
+  max-width: 100%;
+}
+
+@media (max-width: 340px), (max-height: 380px) {
+  .context-options button,
+  .alert-context-options button {
+    min-height: 28px;
+    padding: 5px 7px;
+    font-size: 7px;
+  }
+
+  .alert-sheet {
+    padding: 13px;
+  }
+
+  .alert-sheet h2 {
+    font-size: 16px;
+  }
+}
