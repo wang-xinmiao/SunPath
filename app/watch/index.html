@@ -23,37 +23,51 @@
     <main class="screen-stack" id="screenStack">
       <section class="screen is-active" data-screen="home" aria-hidden="false">
         <div class="screen-scroll">
-          <p class="eyebrow"><span>12月16日 周三</span><span>最近更新 2 分钟前</span></p>
+          <div class="status-heading">
+            <div>
+              <span class="section-kicker">实时生理状态</span>
+              <h1>今天的身体状态</h1>
+            </div>
+            <span class="attention-badge">2 项需关注</span>
+          </div>
 
-          <article class="state-card">
-            <div class="state-copy">
-              <span class="state-kicker">当前状态倾向</span>
-              <h1>压力偏高</h1>
-              <p>连续专注约 2 小时，恢复节奏偏慢。</p>
-            </div>
-            <div class="state-ring" style="--value: 72" aria-label="唤醒趋势 72，偏高">
-              <div class="ring-value"><strong>72</strong><span>唤醒趋势</span></div>
-            </div>
-          </article>
-
-          <section class="trend-card" aria-labelledby="trendTitle">
-            <div class="section-heading">
-              <div>
-                <span class="section-kicker">过去 3 小时</span>
-                <h2 id="trendTitle">状态正在累积</h2>
-              </div>
-              <span class="trend-chip">+18%</span>
-            </div>
-            <svg class="trend-chart" viewBox="0 0 280 68" role="img" aria-label="过去三小时唤醒趋势整体上升">
-              <path class="trend-area" d="M4 53 C30 51 40 48 62 46 S98 48 118 36 S155 34 177 27 S214 29 234 18 S262 13 276 9 L276 64 L4 64 Z"></path>
-              <path class="trend-line" d="M4 53 C30 51 40 48 62 46 S98 48 118 36 S155 34 177 27 S214 29 234 18 S262 13 276 9"></path>
-              <circle class="trend-point" cx="276" cy="9" r="4"></circle>
-            </svg>
-            <div class="trend-labels"><span>12:00</span><span>13:00</span><span>现在</span></div>
+          <section class="metrics-grid" aria-label="手表生理数据总览">
+            <button class="metric-card" type="button" data-metric="heart-rate">
+              <span class="metric-icon coral"><i data-lucide="heart-pulse" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>心率</small><strong>78 <em>bpm</em></strong><span>2 分钟前</span></span>
+            </button>
+            <button class="metric-card is-attention" type="button" data-metric="hrv">
+              <span class="metric-icon amber"><i data-lucide="activity" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>HRV</small><strong>42 <em>ms</em></strong><span>低于个人基线 18%</span></span>
+            </button>
+            <button class="metric-card" type="button" data-metric="spo2">
+              <span class="metric-icon mint"><i data-lucide="droplets" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>血氧</small><strong>98 <em>%</em></strong><span>处于正常范围</span></span>
+            </button>
+            <button class="metric-card is-attention" type="button" data-metric="stress">
+              <span class="metric-icon amber"><i data-lucide="gauge" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>压力</small><strong>72</strong><span>偏高，持续约 24 分钟</span></span>
+            </button>
+            <button class="metric-card" type="button" data-metric="sleep">
+              <span class="metric-icon violet"><i data-lucide="moon-star" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>睡眠</small><strong>6h 18m</strong><span>深睡 1h 12m</span></span>
+            </button>
+            <button class="metric-card" type="button" data-metric="cycle">
+              <span class="metric-icon coral"><i data-lucide="calendar-heart" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>生理周期</small><strong>第 2 天</strong><span>用户手动记录</span></span>
+            </button>
+            <button class="metric-card" type="button" data-metric="temperature">
+              <span class="metric-icon mint"><i data-lucide="thermometer" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>皮肤温度</small><strong>36.5 <em>°C</em></strong><span>与个人基线接近</span></span>
+            </button>
+            <button class="metric-card" type="button" data-metric="activity">
+              <span class="metric-icon violet"><i data-lucide="footprints" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>今日活动</small><strong>4,286</strong><span>目标完成 55%</span></span>
+            </button>
           </section>
 
           <button class="primary-action" type="button" data-go="suggestion">
-            <span>现在调整一下</span>
+            <span>查看改进意见</span>
             <i data-lucide="arrow-right" aria-hidden="true"></i>
           </button>
         </div>
@@ -84,6 +98,7 @@
           <div class="quick-reply-grid">
             <button type="button" data-go="suggestion">先休息一下</button>
             <button type="button" id="organizeButton">整理事情</button>
+            <button type="button" class="wide" data-go="mood"><i data-lucide="circle-plus" aria-hidden="true"></i><span>记录情绪并分析</span></button>
           </div>
         </div>
       </section>
@@ -91,9 +106,9 @@
       <section class="screen" data-screen="mood" aria-hidden="true">
         <div class="screen-scroll">
           <div class="screen-title">
-            <span class="section-kicker">一键记录</span>
+            <span class="section-kicker">记录并分析</span>
             <h1>此刻感觉如何？</h1>
-            <p>不用想得很准确，选一个最接近的。</p>
+            <p>记录会与当前生理数据一起，在对话中生成个性化分析。</p>
           </div>
 
           <div class="mood-grid" role="group" aria-label="选择当前感受">
@@ -115,7 +130,7 @@
           </fieldset>
 
           <button class="primary-action" id="saveMoodButton" type="button">
-            <span>保存记录</span>
+            <span>保存并分析</span>
             <i data-lucide="check" aria-hidden="true"></i>
           </button>
         </div>
@@ -209,15 +224,120 @@
           <button class="secondary-action full-width" type="button" data-go="mood"><i data-lucide="plus" aria-hidden="true"></i><span>补充一条记录</span></button>
         </div>
       </section>
+      <section class="screen" data-screen="profile" aria-hidden="true">
+        <div class="screen-scroll">
+          <div class="profile-hero">
+            <div class="profile-avatar">SP</div>
+            <div>
+              <span class="section-kicker">我的</span>
+              <h1>完善个性化信息</h1>
+              <p>用于推荐你喜欢的跑步、唱歌、冥想等调节方式。</p>
+            </div>
+          </div>
+
+          <section class="profile-block">
+            <div class="profile-block-title">
+              <i data-lucide="user-round" aria-hidden="true"></i>
+              <strong>登录信息</strong>
+            </div>
+            <div class="login-row">
+              <div>
+                <strong>本地演示账号</strong>
+                <span>sunpath-demo-01 · 已登录</span>
+              </div>
+              <span class="login-state">已同步</span>
+            </div>
+            <div class="field-grid">
+              <label class="watch-field">
+                <span>昵称</span>
+                <input id="profileName" type="text" maxlength="12" placeholder="如何称呼你" autocomplete="nickname">
+              </label>
+              <label class="watch-field">
+                <span>学校 / 年级</span>
+                <input id="profileSchool" type="text" maxlength="24" placeholder="例如：某某大学大三">
+              </label>
+              <label class="watch-field">
+                <span>OPPO 手表型号</span>
+                <input id="profileWatchModel" type="text" maxlength="30" placeholder="例如：OPPO Watch 3">
+              </label>
+            </div>
+          </section>
+
+          <section class="profile-block">
+            <div class="profile-block-title">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <strong>我喜欢的调节方式</strong>
+            </div>
+            <p class="profile-tip">至少选择一项，推荐会优先考虑这些活动。</p>
+            <div class="preference-grid" id="interestGrid">
+              <button class="preference-chip" type="button" data-interest="跑步" aria-pressed="false"><i data-lucide="footprints" aria-hidden="true"></i><span>跑步</span></button>
+              <button class="preference-chip" type="button" data-interest="唱歌" aria-pressed="false"><i data-lucide="mic-2" aria-hidden="true"></i><span>唱歌</span></button>
+              <button class="preference-chip is-selected" type="button" data-interest="冥想" aria-pressed="true"><i data-lucide="brain" aria-hidden="true"></i><span>冥想</span></button>
+              <button class="preference-chip" type="button" data-interest="散步" aria-pressed="false"><i data-lucide="footprints" aria-hidden="true"></i><span>散步</span></button>
+              <button class="preference-chip" type="button" data-interest="听音乐" aria-pressed="false"><i data-lucide="headphones" aria-hidden="true"></i><span>听音乐</span></button>
+              <button class="preference-chip" type="button" data-interest="拉伸" aria-pressed="false"><i data-lucide="person-standing" aria-hidden="true"></i><span>拉伸</span></button>
+              <button class="preference-chip" type="button" data-interest="写日记" aria-pressed="false"><i data-lucide="notebook-pen" aria-hidden="true"></i><span>写日记</span></button>
+              <button class="preference-chip" type="button" data-interest="和朋友聊" aria-pressed="false"><i data-lucide="messages-square" aria-hidden="true"></i><span>和朋友聊</span></button>
+            </div>
+            <div class="custom-interest">
+              <input id="customInterest" type="text" maxlength="10" placeholder="添加其他兴趣">
+              <button class="icon-button" id="addInterestButton" type="button" aria-label="添加兴趣"><i data-lucide="plus" aria-hidden="true"></i></button>
+            </div>
+          </section>
+
+          <section class="profile-block">
+            <div class="profile-block-title">
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <strong>数据与隐私</strong>
+            </div>
+            <label class="switch-row">
+              <span><strong>个性化推荐</strong><small>使用情绪与生理反馈调整建议</small></span>
+              <input id="personalizationToggle" type="checkbox" checked>
+            </label>
+            <label class="switch-row">
+              <span><strong>生理周期</strong><small>作为辅助背景，不用于诊断</small></span>
+              <input id="cycleToggle" type="checkbox" checked>
+            </label>
+            <label class="switch-row">
+              <span><strong>匿名体验改进</strong><small>仅同步脱敏统计，不含对话原文</small></span>
+              <input id="analyticsToggle" type="checkbox">
+            </label>
+          </section>
+
+          <button class="primary-action" id="saveProfileButton" type="button">
+            <span>保存我的信息</span>
+            <i data-lucide="check" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
     </main>
 
     <nav class="watch-nav" id="watchNav" aria-label="主导航">
-      <button class="nav-button is-active" type="button" data-go="home" aria-label="状态"><i data-lucide="house" aria-hidden="true"></i><span>状态</span></button>
+      <button class="nav-button is-active" type="button" data-go="home" aria-label="状态"><i data-lucide="activity" aria-hidden="true"></i><span>状态</span></button>
       <button class="nav-button" type="button" data-go="chat" aria-label="对话"><i data-lucide="message-circle" aria-hidden="true"></i><span>对话</span></button>
-      <button class="nav-button" type="button" data-go="mood" aria-label="记录"><i data-lucide="circle-plus" aria-hidden="true"></i><span>记录</span></button>
       <button class="nav-button" type="button" data-go="review" aria-label="轨迹"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>轨迹</span></button>
+      <button class="nav-button" type="button" data-go="profile" aria-label="我的"><i data-lucide="user-round" aria-hidden="true"></i><span>我的</span></button>
     </nav>
 
+    <div class="alert-layer" id="abnormalAlert" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="alertTitle">
+      <div class="alert-sheet">
+        <div class="alert-symbol"><i data-lucide="triangle-alert" aria-hidden="true"></i></div>
+        <span class="section-kicker">检测到持续异常</span>
+        <h2 id="alertTitle">可能处于紧张与恢复不足</h2>
+        <p>压力连续 24 分钟偏高，同时 HRV 低于你的个人基线。它也可能与运动、说话或佩戴状态有关。</p>
+        <div class="alert-evidence">
+          <span>压力 72</span><span>HRV -18%</span><span>睡眠 6h 18m</span>
+        </div>
+        <div class="alert-advice">
+          <strong>建议现在先做一件事</strong>
+          <span>离开屏幕 5 分钟，做一分钟缓慢呼吸；若持续不适，请暂停运动并咨询正规医疗渠道。</span>
+        </div>
+        <div class="alert-actions">
+          <button class="primary-action compact-action" id="alertSuggestionButton" type="button"><span>查看改进</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button class="secondary-action" id="dismissAlertButton" type="button">我知道了</button>
+        </div>
+      </div>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 </body>

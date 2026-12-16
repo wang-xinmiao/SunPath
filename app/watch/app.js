@@ -24,8 +24,18 @@
   const timerRing = document.getElementById('timerRing');
   const pauseTimerButton = document.getElementById('pauseTimerButton');
   const endTimerButton = document.getElementById('endTimerButton');
+  const abnormalAlert = document.getElementById('abnormalAlert');
+  const dismissAlertButton = document.getElementById('dismissAlertButton');
+  const alertSuggestionButton = document.getElementById('alertSuggestionButton');
+  const saveProfileButton = document.getElementById('saveProfileButton');
+  const profileName = document.getElementById('profileName');
+  const profileSchool = document.getElementById('profileSchool');
+  const profileWatchModel = document.getElementById('profileWatchModel');
+  const profileDisplayName = document.querySelector('.profile-hero h1');
+  const customInterest = document.getElementById('customInterest');
+  const addInterestButton = document.getElementById('addInterestButton');
 
-  const topLevelScreens = new Set(['home', 'chat', 'mood', 'review']);
+  const topLevelScreens = new Set(['home', 'chat', 'review', 'profile']);
   const state = {
     currentScreen: 'home',
     previousScreens: [],
@@ -40,6 +50,15 @@
       remaining: 60,
       running: false,
       intervalId: null
+    },
+    profile: {
+      name: '',
+      school: '',
+      watchModel: '',
+      interests: ['冥想'],
+      personalization: true,
+      cycle: true,
+      analytics: false
     }
   };
 
@@ -62,6 +81,77 @@
     showToast.timeoutId = window.setTimeout(() => {
       toast.classList.remove('is-visible');
     }, 2100);
+  }
+
+  function showAbnormalAlert() {
+    abnormalAlert.classList.add('is-visible');
+    abnormalAlert.setAttribute('aria-hidden', 'false');
+    window.setTimeout(() => dismissAlertButton.focus(), 80);
+  }
+
+  function hideAbnormalAlert() {
+    abnormalAlert.classList.remove('is-visible');
+    abnormalAlert.setAttribute('aria-hidden', 'true');
+  }
+
+  function appendAssistantMessage(text) {
+    const message = document.createElement('div');
+    message.className = 'message assistant-message';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    message.append(paragraph);
+    conversation.append(message);
+    conversation.scrollTop = conversation.scrollHeight;
+  }
+
+  function getSelectedInterests() {
+    return [...document.querySelectorAll('.preference-chip[aria-pressed="true"]')]
+      .map((button) => button.dataset.interest);
+  }
+
+  function collectProfile() {
+    return {
+      name: profileName.value.trim(),
+      school: profileSchool.value.trim(),
+      watchModel: profileWatchModel.value.trim(),
+      interests: getSelectedInterests(),
+      personalization: document.getElementById('personalizationToggle').checked,
+      cycle: document.getElementById('cycleToggle').checked,
+      analytics: document.getElementById('analyticsToggle').checked
+    };
+  }
+
+  function applyProfileToForm(profile) {
+    profileName.value = profile.name || '';
+    profileSchool.value = profile.school || '';
+    profileWatchModel.value = profile.watchModel || '';
+    document.getElementById('personalizationToggle').checked = Boolean(profile.personalization);
+    document.getElementById('cycleToggle').checked = Boolean(profile.cycle);
+    document.getElementById('analyticsToggle').checked = Boolean(profile.analytics);
+
+    document.querySelectorAll('.preference-chip').forEach((button) => {
+      const selected = profile.interests.includes(button.dataset.interest);
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+
+    profileDisplayName.textContent = profile.name ? `${profile.name}，你好` : '完善你的偏好';
+  }
+
+  function loadProfile() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('sunpath-profile') || 'null');
+      if (saved && typeof saved === 'object') {
+        state.profile = {
+          ...state.profile,
+          ...saved,
+          interests: Array.isArray(saved.interests) && saved.interests.length ? saved.interests : state.profile.interests
+        };
+      }
+    } catch (error) {
+      console.warn('Profile storage is unavailable in this preview.', error);
+    }
+    applyProfileToForm(state.profile);
   }
 
   function updateNav(screenName) {
@@ -217,8 +307,20 @@
   });
 
   saveMoodButton.addEventListener('click', () => {
-    showToast(`已记录：${state.selectedMood} · ${state.selectedContext}`);
-    window.setTimeout(() => navigate('home'), 420);
+    const userMessage = document.createElement('div');
+    userMessage.className = 'message user-message';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = `刚刚记录：${state.selectedMood} · ${state.selectedContext}`;
+    userMessage.append(paragraph);
+    conversation.append(userMessage);
+
+    const analysis = state.selectedMood === '疲惫' || state.selectedMood === '低落'
+      ? `结合你刚才的“${state.selectedMood}”记录，以及当前压力偏高、HRV 低于个人基线和睡眠 6 小时 18 分，可能更接近恢复不足。今晚可以优先减少刺激并提前休息。`
+      : `你记录了“${state.selectedMood}”，但当前压力与 HRV 仍显示偏紧。两种信息并不完全一致，我会在后续记录中继续观察，不急着下结论。`;
+
+    appendAssistantMessage(analysis);
+    showToast('已记录并生成个性化分析');
+    window.setTimeout(() => navigate('chat'), 320);
   });
 
   document.querySelectorAll('.suggestion-card').forEach((button) => {
@@ -274,12 +376,86 @@
   });
 
   document.getElementById('organizeButton')?.addEventListener('click', () => {
-    const message = document.createElement('div');
-    message.className = 'message assistant-message';
-    message.innerHTML = '<p>可以先只写三件事：必须今天做、明天再做、可以先放下。</p>';
-    conversation.append(message);
-    conversation.scrollTop = conversation.scrollHeight;
+    appendAssistantMessage('可以先只写三件事：必须今天做、明天再做、可以先放下。');
     showToast('已生成一个简单整理方式');
+  });
+
+  dismissAlertButton.addEventListener('click', () => {
+    hideAbnormalAlert();
+    showToast('提醒已收起');
+  });
+
+  alertSuggestionButton.addEventListener('click', () => {
+    hideAbnormalAlert();
+    navigate('suggestion');
+  });
+
+  document.querySelectorAll('.metric-card').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.classList.contains('is-attention')) {
+        showAbnormalAlert();
+        return;
+      }
+      const label = button.querySelector('small')?.textContent || '数据';
+      showToast(`${label}处于当前个人正常范围`);
+    });
+  });
+
+  document.querySelectorAll('.preference-chip').forEach((button) => {
+    button.addEventListener('click', () => {
+      const selected = button.getAttribute('aria-pressed') !== 'true';
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  });
+
+  addInterestButton.addEventListener('click', () => {
+    const interest = customInterest.value.trim();
+    if (!interest) return;
+
+    const button = document.createElement('button');
+    button.className = 'preference-chip is-selected';
+    button.type = 'button';
+    button.dataset.interest = interest;
+    button.setAttribute('aria-pressed', 'true');
+
+    const icon = document.createElement('i');
+    icon.dataset.lucide = 'sparkles';
+    icon.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = interest;
+    button.append(icon, label);
+
+    button.addEventListener('click', () => {
+      const selected = button.getAttribute('aria-pressed') !== 'true';
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+
+    document.getElementById('interestGrid').append(button);
+    customInterest.value = '';
+    refreshIcons();
+    showToast(`已添加兴趣：${interest}`);
+  });
+
+  profileName.addEventListener('input', () => {
+    profileDisplayName.textContent = profileName.value.trim() ? `${profileName.value.trim()}，你好` : '完善你的偏好';
+  });
+
+  saveProfileButton.addEventListener('click', () => {
+    const profile = collectProfile();
+    if (!profile.interests.length) {
+      showToast('请至少选择一项喜欢的活动');
+      return;
+    }
+
+    state.profile = profile;
+    try {
+      window.localStorage.setItem('sunpath-profile', JSON.stringify(profile));
+    } catch (error) {
+      console.warn('Profile storage is unavailable in this preview.', error);
+    }
+    showToast('个性化信息已保存');
   });
 
   window.addEventListener('message', (event) => {
@@ -306,8 +482,13 @@
     if (data.type === 'sunpath:reset') {
       stopTimerInterval();
       state.previousScreens = [];
+      hideAbnormalAlert();
       navigate('home', { push: false, silent: true });
       showToast('演示已重置');
+    }
+
+    if (data.type === 'sunpath:show-alert') {
+      showAbnormalAlert();
     }
   });
 
@@ -317,12 +498,12 @@
 
     if (event.key === 'Escape') goBack();
     if (event.key === 'ArrowRight') {
-      const order = ['home', 'chat', 'mood', 'review'];
+      const order = ['home', 'chat', 'review', 'profile'];
       const index = order.indexOf(state.currentScreen);
       if (index >= 0) navigate(order[(index + 1) % order.length]);
     }
     if (event.key === 'ArrowLeft') {
-      const order = ['home', 'chat', 'mood', 'review'];
+      const order = ['home', 'chat', 'review', 'profile'];
       const index = order.indexOf(state.currentScreen);
       if (index >= 0) navigate(order[(index - 1 + order.length) % order.length]);
     }
@@ -331,6 +512,7 @@
   window.SunPathDemo = {
     navigate,
     startTimer,
+    showAlert: showAbnormalAlert,
     completeTimer() {
       state.timer.remaining = 0;
       state.timer.running = false;
@@ -345,13 +527,17 @@
         selectedMood: state.selectedMood,
         selectedContext: state.selectedContext,
         selectedSuggestion: { ...state.selectedSuggestion },
-        timer: { ...state.timer, intervalId: undefined }
+        timer: { ...state.timer, intervalId: undefined },
+        profile: { ...state.profile, interests: [...state.profile.interests] },
+        alertOpen: abnormalAlert.classList.contains('is-visible')
       };
     }
   };
 
+  loadProfile();
   updateClock();
   window.setInterval(updateClock, 30000);
   updateTimerDisplay();
   refreshIcons();
+  window.setTimeout(showAbnormalAlert, 900);
 })();

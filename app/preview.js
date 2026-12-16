@@ -36,7 +36,8 @@
     mood: '一键情绪记录',
     suggestion: '分层调节建议',
     timer: '放松计时',
-    review: '情绪轨迹复盘'
+    review: '情绪轨迹复盘',
+    profile: '我的与个性化偏好'
   };
 
   const state = {
