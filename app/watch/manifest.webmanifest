@@ -1,0 +1,20 @@
+{
+  "name": "心晴轨迹 SunPath 手表端",
+  "short_name": "SunPath",
+  "description": "面向智能手表的情绪觉察与调节辅助软件原型",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d0e",
+  "theme_color": "#0b0d0e",
+  "icons": [
+    {
+      "src": "./assets/sunpath-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SunPath 手表端交互预览</title>
+  <link rel="stylesheet" href="./preview.css">
+  <script src="./watch/vendor/lucide.min.js" defer></script>
+  <script src="./preview.js" defer></script>
+</head>
+<body>
+  <main class="preview-shell">
+    <header class="preview-header">
+      <div class="preview-brand">
+        <img src="./watch/assets/sunpath-mark.svg" alt="">
+        <div>
+          <p>OPPO WATCH PROTOTYPE</p>
+          <h1>SunPath 手表端交互预览</h1>
+        </div>
+      </div>
+      <div class="prototype-status"><span></span>可交互原型</div>
+    </header>
+
+    <div class="preview-layout">
+      <aside class="control-panel" aria-label="预览控制">
+        <section class="control-section">
+          <div class="control-heading">
+            <div>
+              <span>设备</span>
+              <strong id="deviceName">OPPO Watch 42 mm</strong>
+            </div>
+            <span class="dimension" id="deviceDimension">372 × 430</span>
+          </div>
+          <div class="segmented" id="deviceSelector" role="group" aria-label="选择手表尺寸">
+            <button class="is-active" type="button" data-preset="small-rect">42 mm</button>
+            <button type="button" data-preset="large-rect">46 mm</button>
+            <button type="button" data-preset="round">圆表</button>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <span class="control-label">显示模式</span>
+          <div class="segmented" id="themeSelector" role="group" aria-label="选择显示模式">
+            <button class="is-active" type="button" data-theme="dark"><i data-lucide="moon" aria-hidden="true"></i><span>深色</span></button>
+            <button type="button" data-theme="light"><i data-lucide="sun" aria-hidden="true"></i><span>浅色</span></button>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <span class="control-label">快速查看页面</span>
+          <div class="screen-grid">
+            <button type="button" data-screen="home"><i data-lucide="house" aria-hidden="true"></i><span>状态</span></button>
+            <button type="button" data-screen="chat"><i data-lucide="message-circle" aria-hidden="true"></i><span>对话</span></button>
+            <button type="button" data-screen="mood"><i data-lucide="circle-plus" aria-hidden="true"></i><span>记录</span></button>
+            <button type="button" data-screen="suggestion"><i data-lucide="sparkles" aria-hidden="true"></i><span>建议</span></button>
+            <button type="button" data-screen="timer"><i data-lucide="timer" aria-hidden="true"></i><span>计时</span></button>
+            <button type="button" data-screen="review"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>轨迹</span></button>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <span class="control-label">演示工具</span>
+          <div class="tool-row">
+            <button type="button" id="completeTimerButton"><i data-lucide="check-circle-2" aria-hidden="true"></i><span>完成计时</span></button>
+            <button type="button" id="resetButton"><i data-lucide="rotate-ccw" aria-hidden="true"></i><span>重置</span></button>
+          </div>
+        </section>
+
+        <section class="model-note">
+          <i data-lucide="info" aria-hidden="true"></i>
+          <p>OPPO 不同代手表的系统不同。当前先按 42 mm、46 mm 和圆表三种形态验证 UI；确定具体型号后再接入原生能力。</p>
+        </section>
+      </aside>
+
+      <section class="device-stage" aria-label="手表界面预览">
+        <div class="stage-label">
+          <span id="stageLabel">42 mm · 深色</span>
+          <span>可点击手表内按钮</span>
+        </div>
+
+        <div class="device-wrap">
+          <div class="device-shadow"></div>
+          <div class="device" id="device">
+            <div class="device-side-button device-side-button--top"></div>
+            <div class="device-side-button device-side-button--bottom"></div>
+            <div class="device-screen">
+              <iframe id="watchFrame" title="SunPath 手表端软件" src="./watch/index.html?shape=rect&theme=dark"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div><span>目标交互</span><strong>单手、短时、低打扰</strong></div>
+          <div><span>当前流程</span><strong id="currentScreenLabel">状态概览</strong></div>
+          <div><span>运行方式</span><strong>浏览器交互原型</strong></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

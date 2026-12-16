@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN" data-shape="rect" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d0e">
+  <title>心晴轨迹 SunPath 手表端</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./vendor/lucide.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="watch-app" id="watchApp">
+    <header class="topbar">
+      <div class="brand-mini" aria-label="SunPath">
+        <img src="./assets/sunpath-mark.svg" alt="">
+        <span id="clock">14:26</span>
+      </div>
+      <div class="sync-state"><span class="sync-dot"></span><span>已同步</span></div>
+    </header>
+
+    <main class="screen-stack" id="screenStack">
+      <section class="screen is-active" data-screen="home" aria-hidden="false">
+        <div class="screen-scroll">
+          <p class="eyebrow"><span>12月16日 周三</span><span>最近更新 2 分钟前</span></p>
+
+          <article class="state-card">
+            <div class="state-copy">
+              <span class="state-kicker">当前状态倾向</span>
+              <h1>压力偏高</h1>
+              <p>连续专注约 2 小时，恢复节奏偏慢。</p>
+            </div>
+            <div class="state-ring" style="--value: 72" aria-label="唤醒趋势 72，偏高">
+              <div class="ring-value"><strong>72</strong><span>唤醒趋势</span></div>
+            </div>
+          </article>
+
+          <section class="trend-card" aria-labelledby="trendTitle">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">过去 3 小时</span>
+                <h2 id="trendTitle">状态正在累积</h2>
+              </div>
+              <span class="trend-chip">+18%</span>
+            </div>
+            <svg class="trend-chart" viewBox="0 0 280 68" role="img" aria-label="过去三小时唤醒趋势整体上升">
+              <path class="trend-area" d="M4 53 C30 51 40 48 62 46 S98 48 118 36 S155 34 177 27 S214 29 234 18 S262 13 276 9 L276 64 L4 64 Z"></path>
+              <path class="trend-line" d="M4 53 C30 51 40 48 62 46 S98 48 118 36 S155 34 177 27 S214 29 234 18 S262 13 276 9"></path>
+              <circle class="trend-point" cx="276" cy="9" r="4"></circle>
+            </svg>
+            <div class="trend-labels"><span>12:00</span><span>13:00</span><span>现在</span></div>
+          </section>
+
+          <button class="primary-action" type="button" data-go="suggestion">
+            <span>现在调整一下</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="chat" aria-hidden="true">
+        <div class="screen-scroll">
+          <div class="screen-title compact">
+            <span class="section-kicker">轻量对话</span>
+            <h1>想说点什么？</h1>
+          </div>
+
+          <button class="voice-orb" id="voiceButton" type="button" aria-label="开始语音倾诉">
+            <i data-lucide="mic" aria-hidden="true"></i>
+            <span>按这里说话</span>
+          </button>
+
+          <section class="conversation" id="conversation" aria-live="polite">
+            <div class="message user-message">
+              <p>下周要考试，有点学不进去。</p>
+              <span>刚刚</span>
+            </div>
+            <div class="message assistant-message">
+              <p>听起来最近的节奏很紧。想先休息 5 分钟，还是一起整理最着急的事？</p>
+            </div>
+          </section>
+
+          <div class="quick-reply-grid">
+            <button type="button" data-go="suggestion">先休息一下</button>
+            <button type="button" id="organizeButton">整理事情</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="mood" aria-hidden="true">
+        <div class="screen-scroll">
+          <div class="screen-title">
+            <span class="section-kicker">一键记录</span>
+            <h1>此刻感觉如何？</h1>
+            <p>不用想得很准确，选一个最接近的。</p>
+          </div>
+
+          <div class="mood-grid" role="group" aria-label="选择当前感受">
+            <button class="mood-option" type="button" data-mood="低落" aria-pressed="false"><i data-lucide="cloud-rain" aria-hidden="true"></i><span>低落</span></button>
+            <button class="mood-option" type="button" data-mood="疲惫" aria-pressed="false"><i data-lucide="battery-low" aria-hidden="true"></i><span>疲惫</span></button>
+            <button class="mood-option is-selected" type="button" data-mood="平静" aria-pressed="true"><i data-lucide="waves" aria-hidden="true"></i><span>平静</span></button>
+            <button class="mood-option" type="button" data-mood="不错" aria-pressed="false"><i data-lucide="smile" aria-hidden="true"></i><span>不错</span></button>
+            <button class="mood-option" type="button" data-mood="有劲" aria-pressed="false"><i data-lucide="zap" aria-hidden="true"></i><span>有劲</span></button>
+          </div>
+
+          <fieldset class="context-picker">
+            <legend>和什么有关？</legend>
+            <div class="chip-row">
+              <button type="button" class="chip is-selected" aria-pressed="true">考试</button>
+              <button type="button" class="chip" aria-pressed="false">人际</button>
+              <button type="button" class="chip" aria-pressed="false">睡眠</button>
+              <button type="button" class="chip" aria-pressed="false">不确定</button>
+            </div>
+          </fieldset>
+
+          <button class="primary-action" id="saveMoodButton" type="button">
+            <span>保存记录</span>
+            <i data-lucide="check" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="suggestion" aria-hidden="true">
+        <div class="screen-scroll">
+          <div class="flow-header">
+            <button class="icon-button" type="button" data-back aria-label="返回"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <div>
+              <span class="section-kicker">适合现在</span>
+              <h1>先让身体慢下来</h1>
+            </div>
+          </div>
+
+          <div class="suggestion-list" role="radiogroup" aria-label="选择调节方案">
+            <button class="suggestion-card is-selected" type="button" role="radio" aria-checked="true" data-duration="60" data-title="一分钟呼吸">
+              <span class="suggestion-icon"><i data-lucide="wind" aria-hidden="true"></i></span>
+              <span class="suggestion-copy"><strong>一分钟呼吸</strong><small>先降低身体的紧绷感</small></span>
+              <span class="duration">1 分钟</span>
+            </button>
+            <button class="suggestion-card" type="button" role="radio" aria-checked="false" data-duration="300" data-title="离开屏幕走一走">
+              <span class="suggestion-icon"><i data-lucide="footprints" aria-hidden="true"></i></span>
+              <span class="suggestion-copy"><strong>离开屏幕走一走</strong><small>恢复注意力和节奏</small></span>
+              <span class="duration">5 分钟</span>
+            </button>
+            <button class="suggestion-card" type="button" role="radio" aria-checked="false" data-duration="300" data-title="写下最着急的一件事">
+              <span class="suggestion-icon"><i data-lucide="notebook-pen" aria-hidden="true"></i></span>
+              <span class="suggestion-copy"><strong>写下最着急的一件事</strong><small>把模糊压力变成具体任务</small></span>
+              <span class="duration">5 分钟</span>
+            </button>
+          </div>
+
+          <button class="primary-action" id="startSuggestionButton" type="button">
+            <span>开始一分钟呼吸</span>
+            <i data-lucide="play" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="timer" aria-hidden="true">
+        <div class="timer-view">
+          <div class="flow-header timer-header">
+            <button class="icon-button" type="button" data-back aria-label="返回"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <div><span class="section-kicker">正在进行</span><h1 id="timerTitle">一分钟呼吸</h1></div>
+          </div>
+
+          <div class="timer-ring" id="timerRing" style="--progress: 0deg">
+            <div class="timer-center">
+              <span id="timerTime">01:00</span>
+              <small id="timerHint">吸气 4 秒 · 呼气 6 秒</small>
+            </div>
+          </div>
+
+          <div class="timer-actions">
+            <button class="secondary-action" id="pauseTimerButton" type="button"><i data-lucide="pause" aria-hidden="true"></i><span>暂停</span></button>
+            <button class="danger-action" id="endTimerButton" type="button"><i data-lucide="square" aria-hidden="true"></i><span>结束</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="review" aria-hidden="true">
+        <div class="screen-scroll">
+          <div class="screen-title">
+            <span class="section-kicker">本周轨迹</span>
+            <h1>你已经开始照顾自己</h1>
+            <p>和上周相比，恢复动作更及时。</p>
+          </div>
+
+          <section class="weekly-card" aria-label="本周状态趋势">
+            <div class="week-bars">
+              <div class="day-bar"><span style="--bar:42%"></span><small>一</small></div>
+              <div class="day-bar"><span style="--bar:68%"></span><small>二</small></div>
+              <div class="day-bar"><span style="--bar:54%"></span><small>三</small></div>
+              <div class="day-bar is-today"><span style="--bar:76%"></span><small>四</small></div>
+              <div class="day-bar"><span style="--bar:38%"></span><small>五</small></div>
+              <div class="day-bar"><span style="--bar:31%"></span><small>六</small></div>
+              <div class="day-bar"><span style="--bar:46%"></span><small>日</small></div>
+            </div>
+            <div class="week-metrics">
+              <div><strong>3</strong><span>次及时调节</span></div>
+              <div><strong>6.8h</strong><span>平均睡眠</span></div>
+            </div>
+          </section>
+
+          <article class="insight-card">
+            <i data-lucide="sparkles" aria-hidden="true"></i>
+            <div><strong>一个小发现</strong><p>连续专注超过 90 分钟后，你的状态更容易变得紧绷。</p></div>
+          </article>
+
+          <button class="secondary-action full-width" type="button" data-go="mood"><i data-lucide="plus" aria-hidden="true"></i><span>补充一条记录</span></button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="watch-nav" id="watchNav" aria-label="主导航">
+      <button class="nav-button is-active" type="button" data-go="home" aria-label="状态"><i data-lucide="house" aria-hidden="true"></i><span>状态</span></button>
+      <button class="nav-button" type="button" data-go="chat" aria-label="对话"><i data-lucide="message-circle" aria-hidden="true"></i><span>对话</span></button>
+      <button class="nav-button" type="button" data-go="mood" aria-label="记录"><i data-lucide="circle-plus" aria-hidden="true"></i><span>记录</span></button>
+      <button class="nav-button" type="button" data-go="review" aria-label="轨迹"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>轨迹</span></button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
