@@ -1,4 +1,6 @@
 (() => {
+  const previewParams = new URLSearchParams(window.location.search);
+  const skipWelcome = previewParams.get('skipWelcome') === '1';
   const frame = document.getElementById('watchFrame');
   const device = document.getElementById('device');
   const deviceName = document.getElementById('deviceName');
@@ -31,11 +33,14 @@
   };
 
   const screenLabels = {
+    welcome: '注册与登录开始页',
+    login: '账号登录',
     home: '状态概览',
     chat: '轻量对话',
     mood: '一键情绪记录',
     suggestion: '分层调节建议',
-    timer: '放松计时',
+    reflection: '焦虑事件文字或语音输入',
+    timer: '呼吸与活动计时',
     review: '情绪轨迹复盘',
     profile: '我的与个性化偏好'
   };
@@ -64,7 +69,8 @@
 
   function updateFrame() {
     const preset = presets[state.preset];
-    frame.src = `./watch/index.html?shape=${preset.shape}&theme=${state.theme}`;
+    const skipParam = skipWelcome ? '&skipWelcome=1' : '';
+    frame.src = `./watch/index.html?shape=${preset.shape}&theme=${state.theme}${skipParam}`;
   }
 
   function updatePreset(presetKey) {

@@ -34,10 +34,31 @@
   const profileDisplayName = document.querySelector('.profile-hero h1');
   const customInterest = document.getElementById('customInterest');
   const addInterestButton = document.getElementById('addInterestButton');
+  const demoButton = document.getElementById('demoButton');
+  const loginButton = document.getElementById('loginButton');
+  const oppoLoginButton = document.getElementById('oppoLoginButton');
+  const sendCodeButton = document.getElementById('sendCodeButton');
+  const loginAccount = document.getElementById('loginAccount');
+  const loginCode = document.getElementById('loginCode');
+  const durationPicker = document.getElementById('durationPicker');
+  const selectedDurationLabel = document.getElementById('selectedDurationLabel');
+  const reflectionVoiceButton = document.getElementById('reflectionVoiceButton');
+  const reflectionText = document.getElementById('reflectionText');
+  const saveReflectionButton = document.getElementById('saveReflectionButton');
+  const sharedMethodMood = document.getElementById('sharedMethodMood');
+  const sharedMethodText = document.getElementById('sharedMethodText');
+  const shareMethodButton = document.getElementById('shareMethodButton');
+  const communitySuggestions = document.getElementById('communitySuggestions');
+  const communityCount = document.getElementById('communityCount');
+  const cycleMetric = document.getElementById('cycleMetric');
+  const cycleSettingRow = document.getElementById('cycleSettingRow');
+  const timerRingElement = document.getElementById('timerRing');
 
   const topLevelScreens = new Set(['home', 'chat', 'review', 'profile']);
   const state = {
-    currentScreen: 'home',
+    currentScreen: 'welcome',
+    homeAlertShown: false,
+    registrationMode: false,
     previousScreens: [],
     selectedMood: '平静',
     selectedContext: '考试',
@@ -55,11 +76,20 @@
       name: '',
       school: '',
       watchModel: '',
+      gender: 'female',
       interests: ['冥想'],
       personalization: true,
       cycle: true,
       analytics: false
-    }
+    },
+    sharedMethods: [
+      {
+        mood: '焦虑',
+        method: '去操场慢走 10 分钟',
+        score: 86,
+        duration: 600
+      }
+    ]
   };
 
   function refreshIcons() {
@@ -84,6 +114,7 @@
   }
 
   function showAbnormalAlert() {
+    state.homeAlertShown = true;
     abnormalAlert.classList.add('is-visible');
     abnormalAlert.setAttribute('aria-hidden', 'false');
     window.setTimeout(() => dismissAlertButton.focus(), 80);
@@ -114,6 +145,7 @@
       name: profileName.value.trim(),
       school: profileSchool.value.trim(),
       watchModel: profileWatchModel.value.trim(),
+      gender: state.profile.gender || 'female',
       interests: getSelectedInterests(),
       personalization: document.getElementById('personalizationToggle').checked,
       cycle: document.getElementById('cycleToggle').checked,
@@ -125,6 +157,12 @@
     profileName.value = profile.name || '';
     profileSchool.value = profile.school || '';
     profileWatchModel.value = profile.watchModel || '';
+    document.querySelectorAll('[data-gender]').forEach((button) => {
+      const selected = button.dataset.gender === profile.gender;
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    updateCycleVisibility();
     document.getElementById('personalizationToggle').checked = Boolean(profile.personalization);
     document.getElementById('cycleToggle').checked = Boolean(profile.cycle);
     document.getElementById('analyticsToggle').checked = Boolean(profile.analytics);
@@ -136,6 +174,75 @@
     });
 
     profileDisplayName.textContent = profile.name ? `${profile.name}，你好` : '完善你的偏好';
+  }
+
+  function updateCycleVisibility() {
+    const showCycle = state.profile.gender === 'female';
+    cycleMetric.hidden = !showCycle;
+    cycleSettingRow.hidden = !showCycle;
+    if (!showCycle) document.getElementById('cycleToggle').checked = false;
+  }
+
+  function renderCommunitySuggestions() {
+    communitySuggestions.replaceChildren();
+    state.sharedMethods.slice(0, 2).forEach((item) => {
+      const button = document.createElement('button');
+      button.className = 'community-item';
+      button.type = 'button';
+
+      const icon = document.createElement('i');
+      icon.dataset.lucide = item.mood === '睡不好' ? 'moon-star' : 'heart-handshake';
+      icon.setAttribute('aria-hidden', 'true');
+
+      const copy = document.createElement('span');
+      const title = document.createElement('strong');
+      title.textContent = item.method;
+      const subtitle = document.createElement('small');
+      subtitle.textContent = `适合${item.mood} · 来自其他用户`;
+      copy.append(title, subtitle);
+
+      const score = document.createElement('em');
+      score.textContent = `${item.score}%`;
+
+      button.append(icon, copy, score);
+      button.addEventListener('click', () => {
+        state.selectedSuggestion = {
+          title: item.method,
+          duration: Number(item.duration) || 600,
+          action: 'timer'
+        };
+        selectedDurationLabel.textContent = `${Math.round(state.selectedSuggestion.duration / 60)} 分钟`;
+        durationPicker.hidden = false;
+        startSuggestionButton.querySelector('span').textContent = `开始${item.method}`;
+        showToast('已选择用户经验方法');
+      });
+
+      communitySuggestions.append(button);
+    });
+    communityCount.textContent = `${state.sharedMethods.length} 条`;
+    refreshIcons();
+  }
+
+  function loadSharedMethods() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('sunpath-shared-methods') || 'null');
+      if (Array.isArray(saved) && saved.length) state.sharedMethods = saved;
+    } catch (error) {
+      console.warn('Shared method storage is unavailable.', error);
+    }
+    renderCommunitySuggestions();
+  }
+
+  function finishOnboarding(message = '登录成功，欢迎回来') {
+    try {
+      window.localStorage.setItem('sunpath-onboarded', '1');
+    } catch (error) {
+      console.warn('Onboarding storage is unavailable.', error);
+    }
+    state.registrationMode = false;
+    state.homeAlertShown = false;
+    navigate('home');
+    showToast(message);
   }
 
   function loadProfile() {
@@ -184,6 +291,12 @@
 
     state.currentScreen = screenName;
     nav.classList.toggle('is-hidden', !topLevelScreens.has(screenName));
+
+    if (screenName === 'home' && !state.homeAlertShown) {
+      window.setTimeout(() => {
+        if (state.currentScreen === 'home' && !state.homeAlertShown) showAbnormalAlert();
+      }, 700);
+    }
     updateNav(topLevelScreens.has(screenName) ? screenName : '');
 
     const scroller = target.querySelector('.screen-scroll');
@@ -234,8 +347,11 @@
 
     if (state.timer.remaining <= 0) {
       timerHint.textContent = '完成得很稳，记录一下此刻的感受';
-    } else if (state.selectedSuggestion.title === '一分钟呼吸') {
-      timerHint.textContent = '吸气 4 秒 · 呼气 6 秒';
+    } else if (state.selectedSuggestion.title.includes('呼吸')) {
+      const breathPhase = elapsed % 10;
+      timerHint.textContent = breathPhase < 4 ? '现在吸气' : '现在呼气';
+    } else if (state.selectedSuggestion.title.includes('走')) {
+      timerHint.textContent = '保持轻松步调，能说话就好';
     } else {
       timerHint.textContent = '按自己的节奏来就好';
     }
@@ -249,6 +365,7 @@
   }
 
   function setPauseIcon(isPaused) {
+    timerRingElement.classList.toggle('is-paused', isPaused);
     pauseTimerButton.innerHTML = '';
     const icon = document.createElement('i');
     icon.dataset.lucide = isPaused ? 'play' : 'pause';
@@ -262,6 +379,8 @@
   function startTimer(duration, title) {
     stopTimerInterval();
     timerTitle.textContent = title;
+    timerRingElement.classList.toggle('is-breathing', title.includes('呼吸'));
+    state.selectedSuggestion.title = title;
     state.timer.total = duration;
     state.timer.remaining = duration;
     state.timer.running = true;
@@ -285,7 +404,43 @@
   }
 
   document.querySelectorAll('[data-go]').forEach((button) => {
-    button.addEventListener('click', () => navigate(button.dataset.go));
+    button.addEventListener('click', () => {
+      if (button.hasAttribute('data-register')) state.registrationMode = true;
+      navigate(button.dataset.go);
+    });
+  });
+
+  demoButton.addEventListener('click', () => {
+    state.homeAlertShown = false;
+    navigate('home');
+    showToast('正在体验演示模式');
+  });
+
+  sendCodeButton.addEventListener('click', () => {
+    if (!loginAccount.value.trim()) {
+      showToast('请先输入手机号或邮箱');
+      return;
+    }
+    showToast('验证码已发送');
+    sendCodeButton.textContent = '重新获取';
+  });
+
+  loginButton.addEventListener('click', () => {
+    if (loginAccount.value.trim().length < 4 || loginCode.value.trim().length < 4) {
+      showToast('请填写登录账号和验证码');
+      return;
+    }
+    finishOnboarding();
+  });
+
+  oppoLoginButton.addEventListener('click', () => finishOnboarding('已使用演示 OPPO 账号登录'));
+
+  document.querySelectorAll('[data-gender]').forEach((button) => {
+    button.addEventListener('click', () => {
+      selectSingle(button, '[data-gender]');
+      state.profile.gender = button.dataset.gender;
+      updateCycleVisibility();
+    });
   });
 
   document.querySelectorAll('[data-back]').forEach((button) => {
@@ -331,16 +486,37 @@
         item.setAttribute('aria-checked', String(selected));
       });
 
+      const action = button.dataset.action || 'timer';
       state.selectedSuggestion = {
         title: button.dataset.title,
-        duration: Number(button.dataset.duration)
+        duration: action === 'reflection' ? 0 : Number(button.dataset.duration || 300),
+        action
       };
 
-      startSuggestionButton.querySelector('span').textContent = `开始${state.selectedSuggestion.title}`;
+      durationPicker.hidden = action === 'reflection';
+      startSuggestionButton.querySelector('span').textContent = action === 'reflection'
+        ? '开始写下最焦虑的事'
+        : `开始${state.selectedSuggestion.title}`;
+    });
+  });
+
+  document.querySelectorAll('[data-minutes]').forEach((button) => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-minutes]').forEach((item) => {
+        item.classList.toggle('is-selected', item === button);
+      });
+      const minutes = Number(button.dataset.minutes);
+      state.selectedSuggestion.duration = minutes * 60;
+      state.selectedSuggestion.action = 'timer';
+      selectedDurationLabel.textContent = `${minutes} 分钟`;
     });
   });
 
   startSuggestionButton.addEventListener('click', () => {
+    if (state.selectedSuggestion.action === 'reflection') {
+      navigate('reflection');
+      return;
+    }
     startTimer(state.selectedSuggestion.duration, state.selectedSuggestion.title);
   });
 
@@ -455,7 +631,68 @@
     } catch (error) {
       console.warn('Profile storage is unavailable in this preview.', error);
     }
-    showToast('个性化信息已保存');
+
+    if (state.registrationMode) {
+      finishOnboarding('注册成功，个性化设置已保存');
+    } else {
+      showToast('个性化信息已保存');
+    }
+  });
+
+  reflectionVoiceButton.addEventListener('click', () => {
+    const listening = reflectionVoiceButton.classList.toggle('is-listening');
+    reflectionVoiceButton.querySelector('span').textContent = listening ? '正在听…' : '按这里说';
+    if (listening) {
+      window.setTimeout(() => {
+        reflectionVoiceButton.classList.remove('is-listening');
+        reflectionVoiceButton.querySelector('span').textContent = '按这里说';
+        if (!reflectionText.value.trim()) reflectionText.value = '我担心明天的考试发挥不好。';
+        showToast('语音已转成文字，可继续修改');
+      }, 1500);
+    }
+  });
+
+  saveReflectionButton.addEventListener('click', () => {
+    const text = reflectionText.value.trim();
+    if (!text) {
+      showToast('请写下或说出最焦虑的一件事');
+      return;
+    }
+
+    const userMessage = document.createElement('div');
+    userMessage.className = 'message user-message';
+    const userParagraph = document.createElement('p');
+    userParagraph.textContent = text;
+    userMessage.append(userParagraph);
+    conversation.append(userMessage);
+    appendAssistantMessage('我听到这件事对你很重要。我们可以先把它拆成“现在能做的一步”和“暂时不能控制的部分”。');
+    reflectionText.value = '';
+    navigate('chat');
+    showToast('已保存到对话');
+  });
+
+  shareMethodButton.addEventListener('click', () => {
+    const method = sharedMethodText.value.trim();
+    if (!method) {
+      showToast('请先写下你的有效方法');
+      return;
+    }
+
+    const entry = {
+      mood: sharedMethodMood.value,
+      method,
+      score: 80,
+      duration: 600
+    };
+    state.sharedMethods.unshift(entry);
+    try {
+      window.localStorage.setItem('sunpath-shared-methods', JSON.stringify(state.sharedMethods));
+    } catch (error) {
+      console.warn('Shared method storage is unavailable.', error);
+    }
+    sharedMethodText.value = '';
+    renderCommunitySuggestions();
+    showToast('已匿名分享，将推荐给其他用户');
   });
 
   window.addEventListener('message', (event) => {
@@ -482,8 +719,14 @@
     if (data.type === 'sunpath:reset') {
       stopTimerInterval();
       state.previousScreens = [];
+      state.homeAlertShown = false;
       hideAbnormalAlert();
-      navigate('home', { push: false, silent: true });
+      try {
+        window.localStorage.removeItem('sunpath-onboarded');
+      } catch (error) {
+        console.warn('Onboarding storage is unavailable.', error);
+      }
+      navigate('welcome', { push: false, silent: true });
       showToast('演示已重置');
     }
 
@@ -529,15 +772,29 @@
         selectedSuggestion: { ...state.selectedSuggestion },
         timer: { ...state.timer, intervalId: undefined },
         profile: { ...state.profile, interests: [...state.profile.interests] },
-        alertOpen: abnormalAlert.classList.contains('is-visible')
+        sharedMethods: state.sharedMethods.map((item) => ({ ...item })),
+        alertOpen: abnormalAlert.classList.contains('is-visible'),
+        homeAlertShown: state.homeAlertShown
       };
     }
   };
 
   loadProfile();
+  loadSharedMethods();
   updateClock();
   window.setInterval(updateClock, 30000);
   updateTimerDisplay();
   refreshIcons();
-  window.setTimeout(showAbnormalAlert, 900);
+
+  const skipWelcome = params.get('skipWelcome') === '1';
+  let onboarded = false;
+  try {
+    onboarded = window.localStorage.getItem('sunpath-onboarded') === '1';
+  } catch (error) {
+    console.warn('Onboarding storage is unavailable.', error);
+  }
+
+  if (skipWelcome || onboarded) {
+    navigate('home', { push: false, silent: true });
+  }
 })();

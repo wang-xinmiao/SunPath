@@ -22,19 +22,33 @@ const previewUrl = pathToFileURL(path.resolve(__dirname, '../app/preview.html'))
   assert.ok(frame, 'watch iframe did not load');
   await frame.waitForFunction(() => Boolean(window.SunPathDemo));
 
-  assert.equal(await frame.locator('.screen.is-active').getAttribute('data-screen'), 'home');
-  assert.equal(await frame.locator('.screen.is-active h1').first().innerText(), '今天的身体状态');
-  assert.equal(await frame.locator('.metric-card').count(), 8);
+  assert.equal(await frame.locator('.screen.is-active').getAttribute('data-screen'), 'welcome');
+  await frame.locator('[data-register]').click();
+  await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'profile');
+  await frame.locator('#profileName').fill('小晴');
+  await frame.locator('[data-gender="male"]').click();
+  await frame.locator('#saveProfileButton').click();
+  await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'home');
+
+  assert.equal(await frame.locator('.screen.is-active h1').first().textContent(), '今天的身体状态');
+  await page.waitForTimeout(250);
+  assert.equal(await frame.locator('.metric-card').count(), 9);
+  assert.equal(await frame.locator('#cycleMetric').isHidden(), true);
   await frame.waitForFunction(() => window.SunPathDemo.getState().alertOpen);
   await frame.locator('#dismissAlertButton').click();
   assert.equal(await frame.locator('i[data-lucide]').count(), 0, 'unresolved Lucide icon placeholder');
-  await frame.locator('[data-go="profile"]').click();
+
+  await frame.locator('.nav-button[data-go="profile"]').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'profile');
   await frame.locator('#profileName').fill('小晴');
-  await frame.locator('[data-interest="跑步"]').click();
+  await frame.locator('[data-gender="male"]').click();
+  assert.equal((await frame.evaluate(() => window.SunPathDemo.getState())).profile.gender, 'male');
+  assert.equal(await frame.locator('#cycleMetric').isHidden(), true);
+  await frame.locator('#sharedMethodText').fill('听喜欢的歌慢走十分钟');
+  await frame.locator('#shareMethodButton').click();
+  assert.equal((await frame.evaluate(() => window.SunPathDemo.getState())).sharedMethods.length, 2);
   await frame.locator('#saveProfileButton').click();
   assert.equal((await frame.evaluate(() => window.SunPathDemo.getState())).profile.name, '小晴');
-  assert.ok((await frame.evaluate(() => window.SunPathDemo.getState())).profile.interests.includes('跑步'));
 
   await page.locator('[data-screen="mood"]').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'mood');
@@ -42,13 +56,32 @@ const previewUrl = pathToFileURL(path.resolve(__dirname, '../app/preview.html'))
   await frame.locator('.chip', { hasText: '睡眠' }).click();
   await frame.locator('#saveMoodButton').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'chat');
-  assert.ok((await frame.locator('#conversation').textContent()).includes('个性化分析') || (await frame.locator('#conversation').textContent()).includes('结合你刚才'));
+  assert.match(await frame.locator('#conversation').textContent(), /结合你刚才|两种信息并不完全一致/);
 
   await frame.locator('.quick-reply-grid [data-go="suggestion"]').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'suggestion');
-  await frame.locator('.suggestion-card').nth(1).click();
+  await frame.locator('.suggestion-card').nth(2).click();
+  assert.equal(await frame.locator('#durationPicker').isHidden(), true);
+  await frame.locator('#startSuggestionButton').click();
+  await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'reflection');
+  await frame.locator('#reflectionText').fill('我担心明天的考试发挥不好。');
+  await frame.locator('#saveReflectionButton').click();
+  await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'chat');
+
+  await frame.locator('.quick-reply-grid [data-go="suggestion"]').click();
+  await frame.locator('.suggestion-card').first().click();
+  await frame.locator('[data-minutes="1"]').click();
   await frame.locator('#startSuggestionButton').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().currentScreen === 'timer');
+  assert.equal((await frame.evaluate(() => window.SunPathDemo.getState())).selectedSuggestion.duration, 60);
+  assert.equal(await frame.locator('#timerRing').evaluate((node) => node.classList.contains('is-breathing')), true);
+  assert.match(await frame.locator('#timerHint').textContent(), /现在吸气|现在呼气/);
+
+  const timerHeaderBox = await frame.locator('.timer-header').boundingBox();
+  const timerRingBox = await frame.locator('#timerRing').boundingBox();
+  const timerActionsBox = await frame.locator('.timer-actions').boundingBox();
+  assert.ok(timerHeaderBox.y + timerHeaderBox.height <= timerRingBox.y + 1, 'timer header overlaps breathing ring');
+  assert.ok(timerRingBox.y + timerRingBox.height <= timerActionsBox.y + 1, 'breathing ring overlaps timer actions');
 
   await page.locator('#completeTimerButton').click();
   await frame.waitForFunction(() => window.SunPathDemo.getState().timer.remaining === 0);

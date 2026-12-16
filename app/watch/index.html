@@ -21,7 +21,59 @@
     </header>
 
     <main class="screen-stack" id="screenStack">
-      <section class="screen is-active" data-screen="home" aria-hidden="false">
+      <section class="screen is-active" data-screen="welcome" aria-hidden="false">
+        <div class="onboarding-view">
+          <img class="onboarding-mark" src="./assets/sunpath-mark.svg" alt="">
+          <span class="section-kicker">欢迎使用</span>
+          <h1>心晴轨迹</h1>
+          <p>先注册或登录，让情绪支持和缓解方法更贴合你。</p>
+          <div class="auth-actions">
+            <button class="primary-action" type="button" data-register data-go="profile">
+              <span>注册新账号</span>
+              <i data-lucide="user-plus" aria-hidden="true"></i>
+            </button>
+            <button class="secondary-action" type="button" data-go="login">
+              <i data-lucide="log-in" aria-hidden="true"></i>
+              <span>登录已有账号</span>
+            </button>
+            <button class="text-action" id="demoButton" type="button">先体验演示</button>
+          </div>
+          <p class="privacy-note"><i data-lucide="shield-check" aria-hidden="true"></i><span>敏感数据默认本地优先，你可以随时查看和删除。</span></p>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="login" aria-hidden="true">
+        <div class="screen-scroll auth-screen">
+          <div class="flow-header">
+            <button class="icon-button" type="button" data-back aria-label="返回"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <div><span class="section-kicker">账号登录</span><h1>欢迎回来</h1></div>
+          </div>
+
+          <label class="watch-field">
+            <span>手机号或邮箱</span>
+            <input id="loginAccount" type="text" inputmode="email" autocomplete="username" placeholder="输入登录账号">
+          </label>
+          <label class="watch-field">
+            <span>验证码</span>
+            <div class="code-row">
+              <input id="loginCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码">
+              <button class="code-button" id="sendCodeButton" type="button">获取验证码</button>
+            </div>
+          </label>
+
+          <button class="primary-action" id="loginButton" type="button">
+            <span>登录</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </button>
+          <button class="secondary-action full-width" id="oppoLoginButton" type="button">
+            <i data-lucide="watch" aria-hidden="true"></i>
+            <span>使用 OPPO 账号登录</span>
+          </button>
+          <p class="privacy-note"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span>正式版会根据目标手表支持的登录方式进行适配。</span></p>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="home" aria-hidden="true">
         <div class="screen-scroll">
           <div class="status-heading">
             <div>
@@ -52,9 +104,13 @@
               <span class="metric-icon violet"><i data-lucide="moon-star" aria-hidden="true"></i></span>
               <span class="metric-copy"><small>睡眠</small><strong>6h 18m</strong><span>深睡 1h 12m</span></span>
             </button>
-            <button class="metric-card" type="button" data-metric="cycle">
+            <button class="metric-card" id="cycleMetric" type="button" data-metric="cycle" data-gender-only="female">
               <span class="metric-icon coral"><i data-lucide="calendar-heart" aria-hidden="true"></i></span>
               <span class="metric-copy"><small>生理周期</small><strong>第 2 天</strong><span>用户手动记录</span></span>
+            </button>
+            <button class="metric-card" type="button" data-metric="respiration">
+              <span class="metric-icon mint"><i data-lucide="wind" aria-hidden="true"></i></span>
+              <span class="metric-copy"><small>呼吸频率</small><strong>16 <em>次/分</em></strong><span>处于个人正常范围</span></span>
             </button>
             <button class="metric-card" type="button" data-metric="temperature">
               <span class="metric-icon mint"><i data-lucide="thermometer" aria-hidden="true"></i></span>
@@ -157,16 +213,70 @@
               <span class="suggestion-copy"><strong>离开屏幕走一走</strong><small>恢复注意力和节奏</small></span>
               <span class="duration">5 分钟</span>
             </button>
-            <button class="suggestion-card" type="button" role="radio" aria-checked="false" data-duration="300" data-title="写下最着急的一件事">
+            <button class="suggestion-card" type="button" role="radio" aria-checked="false" data-action="reflection" data-title="写下最焦虑的事">
               <span class="suggestion-icon"><i data-lucide="notebook-pen" aria-hidden="true"></i></span>
-              <span class="suggestion-copy"><strong>写下最着急的一件事</strong><small>把模糊压力变成具体任务</small></span>
-              <span class="duration">5 分钟</span>
+              <span class="suggestion-copy"><strong>写下最焦虑的事</strong><small>把模糊压力变成具体任务</small></span>
+              <span class="duration">文字 / 语音</span>
             </button>
+          </div>
+
+          <section class="community-section">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">用户经验</span>
+                <h2>大家觉得有效的方法</h2>
+              </div>
+              <span class="community-count" id="communityCount">1 条</span>
+            </div>
+            <div class="community-list" id="communitySuggestions"></div>
+            <button class="secondary-action full-width" type="button" data-go="profile">
+              <i data-lucide="share-2" aria-hidden="true"></i>
+              <span>分享我的有效方法</span>
+            </button>
+          </section>
+
+          <div class="duration-picker" id="durationPicker">
+            <div class="duration-heading">
+              <span>倒计时时长</span>
+              <strong id="selectedDurationLabel">1 分钟</strong>
+            </div>
+            <div class="duration-options" role="group" aria-label="选择倒计时时长">
+              <button class="is-selected" type="button" data-minutes="1">1 分钟</button>
+              <button type="button" data-minutes="3">3 分钟</button>
+              <button type="button" data-minutes="5">5 分钟</button>
+              <button type="button" data-minutes="10">10 分钟</button>
+            </div>
           </div>
 
           <button class="primary-action" id="startSuggestionButton" type="button">
             <span>开始一分钟呼吸</span>
             <i data-lucide="play" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="reflection" aria-hidden="true">
+        <div class="screen-scroll">
+          <div class="flow-header">
+            <button class="icon-button" type="button" data-back aria-label="返回"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <div><span class="section-kicker">文字或语音记录</span><h1>写下最焦虑的事</h1></div>
+          </div>
+
+          <p class="reflection-tip">不用写得完整，抓住最让你放不下的那一件事就可以。</p>
+
+          <button class="voice-orb small-voice" id="reflectionVoiceButton" type="button" aria-label="语音记录焦虑事件">
+            <i data-lucide="mic" aria-hidden="true"></i>
+            <span>按这里说</span>
+          </button>
+
+          <label class="watch-field">
+            <span>我想说</span>
+            <textarea id="reflectionText" rows="4" maxlength="160" placeholder="例如：我担心明天的考试发挥不好……"></textarea>
+          </label>
+
+          <button class="primary-action" id="saveReflectionButton" type="button">
+            <span>保存到对话</span>
+            <i data-lucide="message-circle" aria-hidden="true"></i>
           </button>
         </div>
       </section>
@@ -179,9 +289,11 @@
           </div>
 
           <div class="timer-ring" id="timerRing" style="--progress: 0deg">
-            <div class="timer-center">
-              <span id="timerTime">01:00</span>
-              <small id="timerHint">吸气 4 秒 · 呼气 6 秒</small>
+            <div class="breath-orb" id="breathOrb">
+              <div class="timer-center">
+                <span id="timerTime">01:00</span>
+                <small id="timerHint">准备开始</small>
+              </div>
             </div>
           </div>
 
@@ -247,6 +359,14 @@
               </div>
               <span class="login-state">已同步</span>
             </div>
+            <div class="gender-field">
+              <span>性别</span>
+              <div class="gender-options" role="group" aria-label="选择性别">
+                <button class="is-selected" type="button" data-gender="female" aria-pressed="true">女</button>
+                <button type="button" data-gender="male" aria-pressed="false">男</button>
+                <button type="button" data-gender="undisclosed" aria-pressed="false">不透露</button>
+              </div>
+            </div>
             <div class="field-grid">
               <label class="watch-field">
                 <span>昵称</span>
@@ -287,6 +407,31 @@
 
           <section class="profile-block">
             <div class="profile-block-title">
+              <i data-lucide="heart-handshake" aria-hidden="true"></i>
+              <strong>分享对我有效的方法</strong>
+            </div>
+            <p class="profile-tip">匿名分享后，可在其他用户的建议中优先出现，并接受有效性反馈。</p>
+            <label class="watch-field">
+              <span>它更适合哪种状态</span>
+              <select id="sharedMethodMood">
+                <option value="伤心">伤心</option>
+                <option value="焦虑">焦虑</option>
+                <option value="低落">低落</option>
+                <option value="睡不好">睡不好</option>
+              </select>
+            </label>
+            <label class="watch-field">
+              <span>我的方法</span>
+              <input id="sharedMethodText" type="text" maxlength="36" placeholder="例如：听喜欢的歌慢走 10 分钟">
+            </label>
+            <button class="secondary-action full-width" id="shareMethodButton" type="button">
+              <i data-lucide="share-2" aria-hidden="true"></i>
+              <span>匿名分享</span>
+            </button>
+          </section>
+
+          <section class="profile-block">
+            <div class="profile-block-title">
               <i data-lucide="shield-check" aria-hidden="true"></i>
               <strong>数据与隐私</strong>
             </div>
@@ -294,7 +439,7 @@
               <span><strong>个性化推荐</strong><small>使用情绪与生理反馈调整建议</small></span>
               <input id="personalizationToggle" type="checkbox" checked>
             </label>
-            <label class="switch-row">
+            <label class="switch-row" id="cycleSettingRow">
               <span><strong>生理周期</strong><small>作为辅助背景，不用于诊断</small></span>
               <input id="cycleToggle" type="checkbox" checked>
             </label>
