@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunpath/feature_vector.json",
+  "title": "SunPath 生理特征向量",
+  "description": "单个 60 秒窗口导出的 15 维特征，顺序固定。推理接口的 features 字段按此顺序传入，训练、验证与页面回放共用同一顺序。",
+  "type": "array",
+  "items": { "type": "number" },
+  "minItems": 15,
+  "maxItems": 15,
+  "x-window": { "seconds": 60, "stepSeconds": 30, "purityMin": 0.85 },
+  "x-ibiCleaning": {
+    "physiologicalRangeSeconds": [0.4, 1.5],
+    "outlierRatioToMedian": 0.3,
+    "minCountAfterCleaning": 8
+  },
+  "x-features": [
+    { "index": 0, "name": "eda_mean", "label": "皮电均值", "unit": "μS", "source": "EDA 4Hz", "meaning": "交感神经唤醒的总体水平" },
+    { "index": 1, "name": "eda_std", "label": "皮电标准差", "unit": "μS", "source": "EDA 4Hz", "meaning": "唤醒波动幅度" },
+    { "index": 2, "name": "eda_slope", "label": "皮电斜率", "unit": "μS/min", "source": "EDA 4Hz", "meaning": "窗口内唤醒的上升或下降趋势" },
+    { "index": 3, "name": "eda_diff", "label": "皮电一阶差分", "unit": "μS", "source": "EDA 4Hz", "meaning": "唤醒的瞬时变化速度" },
+    { "index": 4, "name": "temp_mean", "label": "皮温均值", "unit": "°C", "source": "TEMP 4Hz", "meaning": "外周血管收缩与交感张力" },
+    { "index": 5, "name": "temp_std", "label": "皮温标准差", "unit": "°C", "source": "TEMP 4Hz", "meaning": "皮温稳定性" },
+    { "index": 6, "name": "temp_delta", "label": "皮温首尾差", "unit": "°C", "source": "TEMP 4Hz", "meaning": "窗口内皮温净变化" },
+    { "index": 7, "name": "hr_mean", "label": "平均心率", "unit": "bpm", "source": "BVP 64Hz 峰间期", "meaning": "心脏整体负荷" },
+    { "index": 8, "name": "hr_sdnn", "label": "SDNN", "unit": "ms", "source": "BVP 峰间期", "meaning": "心搏间期总体变异，清洗后口径" },
+    { "index": 9, "name": "hr_rmssd", "label": "RMSSD", "unit": "ms", "source": "BVP 峰间期", "meaning": "相邻心搏间期差值的均方根，反映副交感活动" },
+    { "index": 10, "name": "acc_std", "label": "体动强度", "unit": "g", "source": "ACC 32Hz", "meaning": "三轴加速度标准差，区分静坐与活动" },
+    { "index": 11, "name": "acc_diff", "label": "体动变化", "unit": "g", "source": "ACC 32Hz", "meaning": "加速度一阶差分，反映动作切换" },
+    { "index": 12, "name": "hr_pnn50", "label": "pNN50", "unit": "%", "source": "BVP 峰间期", "meaning": "相邻心搏间期差超过 50 毫秒的比例，副交感指标" },
+    { "index": 13, "name": "eda_scr_rate", "label": "皮电反应频次", "unit": "次/分", "source": "EDA 相位分量", "meaning": "窗口内皮电反应峰个数，交感激活频度" },
+    { "index": 14, "name": "eda_phasic_mean", "label": "皮电相位均值", "unit": "μS", "source": "EDA 相位分量", "meaning": "去除缓慢漂移后的皮电反应强度" }
+  ]
+}

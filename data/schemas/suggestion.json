@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunpath/suggestion.json",
+  "title": "SunPath 建议与排序结果",
+  "description": "对应 algorithm/engine.py 的 recommend 返回。系统只提供排序，最终选择权交给用户。",
+  "type": "object",
+  "required": ["primaryTier", "options"],
+  "properties": {
+    "primaryTier": { "type": "integer", "enum": [1, 2, 3], "description": "1 即时平复，2 节奏调整，3 积极体验探索" },
+    "primaryTierName": { "type": "string" },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["plan", "tier", "durationMin", "score", "preferenceWeight", "reason"],
+        "properties": {
+          "plan": { "type": "string", "description": "方案名，须在 PLAN_CATALOG 内" },
+          "tier": { "type": "integer", "enum": [1, 2, 3] },
+          "tierName": { "type": "string" },
+          "durationMin": { "type": "integer" },
+          "score": { "type": "number", "description": "基础分加偏好均值" },
+          "preferenceWeight": { "type": "number", "minimum": 0, "maximum": 1, "description": "Beta 分布均值 alpha/(alpha+beta)" },
+          "reason": { "type": "string", "description": "可向用户展示的排序依据" }
+        }
+      }
+    },
+    "selectionRule": { "type": "string" }
+  },
+  "x-feedback": {
+    "rewardFormula": "0.40*adopted + 0.20*(rating/5) + 0.20*completed + 0.20*improvement",
+    "update": "alpha += reward，beta += 1 - reward"
+  }
+}

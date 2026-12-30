@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心晴轨迹 · WESAD 数据集验证</title>
+<style>
+:root{
+  --orange:#f97316; --orange-2:#fb923c; --orange-deep:#c2410c; --orange-soft:#fff7ed;
+  --ink:#2b2118; --ink-2:#6b5b4d; --line:#f0e4d8; --card:#fffdfa; --bg:#fdf7f1;
+  --good:#15803d; --bad:#b91c1c; --blue:#1d4ed8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.page{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+header.top{border-radius:18px;padding:24px 26px;color:#fff;
+  background:linear-gradient(135deg,#f97316,#fb923c 55%,#fdba74);box-shadow:0 12px 28px rgba(249,115,22,.18)}
+header.top h1{margin:6px 0 6px;font-size:26px;letter-spacing:.5px}
+header.top .sub{margin:0;font-size:13px;opacity:.92}
+.brand{font-size:12px;letter-spacing:2px;opacity:.9}
+.brand b{font-weight:700;letter-spacing:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:4px 12px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:18px 20px;margin-top:16px;box-shadow:0 2px 10px rgba(180,120,60,.05)}
+.card h2{margin:0 0 4px;font-size:16px}
+.card .hint{margin:0 0 14px;font-size:12.5px;color:var(--ink-2)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpi .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center}
+.kpi .lbl{font-size:12px;color:var(--ink-2)}
+.kpi .val{font-size:28px;font-weight:700;color:var(--orange-deep);line-height:1.2;margin:4px 0 2px}
+.kpi .sub{font-size:11.5px;color:#9a8878}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+th{background:#fdf0e4;font-weight:600;color:#7c4a21}
+tbody tr:last-child td{border-bottom:none}
+td.left,th.left{text-align:left}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin:6px 0 10px}
+.cm div{padding:14px 8px;border-radius:10px;text-align:center;font-size:13px}
+.cm .hd{background:#fdf0e4;color:#7c4a21;font-weight:600}
+.cm .cell{background:#fff;border:1px solid var(--line);font-weight:700;font-size:18px}
+.cm .cell small{display:block;font-weight:400;font-size:11px;color:#9a8878;margin-top:2px}
+.cm .hit{background:#ffedd5;border-color:#fdba74}
+.cm .miss{background:#fee2e2;border-color:#fca5a5}
+.slider{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slider input[type=range]{flex:1;min-width:220px;accent-color:var(--orange)}
+.slider b{font-size:18px;color:var(--orange-deep);min-width:56px;text-align:right}
+.note{background:var(--orange-soft);border-left:3px solid var(--orange-2);border-radius:8px;
+  padding:10px 12px;font-size:12.5px;color:#7c4a21;margin-top:10px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:8px 16px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.pri{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+button:hover{transform:translateY(-1px)}
+select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#fff}
+.badge.true{background:#f0fdf4;border-color:#86efac;color:#15803d}
+.badge.err{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
+.prob{display:flex;align-items:center;gap:10px;margin:10px 0}
+.prob .bar{flex:1;height:10px;border-radius:999px;background:#f4e7db;overflow:hidden}
+.prob .fill{height:100%;width:0;background:linear-gradient(90deg,#fdba74,#f97316);transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stats div{background:#fffaf3;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:17px;color:var(--orange-deep)}
+.stats span{font-size:11.5px;color:#9a8878}
+svg{display:block;max-width:100%}
+.contrib .line{display:flex;align-items:center;gap:10px;font-size:12.5px;margin:6px 0}
+.contrib .name{width:118px;color:var(--ink-2)}
+.contrib .track{flex:1;display:block;height:9px;background:#f4e7db;border-radius:999px;overflow:hidden;position:relative}
+.contrib .fill2{display:block;height:100%;background:linear-gradient(90deg,#fdba74,#f97316);border-radius:999px}
+.contrib .num{width:56px;text-align:right;font-weight:600}
+ul.method{margin:0;padding-left:20px;font-size:13px;color:var(--ink-2)}
+ul.method li{margin:6px 0}
+footer{margin-top:26px;font-size:12px;color:#a08d7c;text-align:center}
+@media(max-width:820px){.kpi{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <div class="brand"><b>心晴轨迹</b> · SUNPATH</div>
+  <h1>WESAD 数据集验证</h1>
+  <p class="sub">留一受试者交叉验证 · Empatica E4 腕部真实生理信号 · 单文件离线运行</p>
+  <div class="chips" id="chips"></div>
+</header>
+
+<div class="kpi" id="kpi"></div>
+
+<div class="card">
+  <h2>判定阈值与结果导出</h2>
+  <p class="hint">拖动滑块改变压力判定阈值，混淆矩阵、逐受试者指标与总体指标同步复算；ROC-AUC 只与排序有关，不随阈值变化。</p>
+  <div class="slider">
+    <span style="font-size:13px;color:var(--ink-2)">压力阈值</span>
+    <input type="range" id="thr" min="0.2" max="0.8" step="0.01" value="0.5">
+    <b id="thrVal">0.50</b>
+  </div>
+  <div class="note" id="thrNote"></div>
+  <div class="btns">
+    <button class="pri" onclick="downloadJSON()">下载实验报告 JSON</button>
+    <button onclick="downloadCSV()">下载逐窗口预测 CSV</button>
+  </div>
+</div>
+
+<div class="grid3">
+  <div class="card">
+    <h2>压力 / 非压力混淆矩阵</h2>
+    <p class="hint">按当前阈值重新计算，斜线格为判对，其余为判错。</p>
+    <div class="cm" id="cm"></div>
+    <div class="note" id="cmNote"></div>
+  </div>
+  <div class="card">
+    <h2>ROC 曲线</h2>
+    <p class="hint">留一受试者样本外概率，AUC <b id="aucTxt">--</b>。</p>
+    <div id="rocBox"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>模型与特征口径对照</h2>
+  <p class="hint">同一批 1323 个窗口、同一套留一划分，只改变特征口径或模型，用来回答“为什么这么选”。</p>
+  <table id="cmpTable"></table>
+  <div class="note" id="cmpNote"></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>三分类辅助任务</h2>
+    <p class="hint">平静 / 压力较高 / 放松，冥想不计入，避免类别定义含混。</p>
+    <div class="note" id="threeNote" style="margin-top:0"></div>
+    <table id="threeTable" style="margin-top:10px"></table>
+  </div>
+  <div class="card">
+    <h2>关键特征参考</h2>
+    <p class="hint">随机森林 200 棵树在全部窗口上的特征重要性，仅作生理机制参考。</p>
+    <div class="contrib" id="impBox"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>逐受试者泛化表现</h2>
+  <p class="hint">柱为准确率，折线为压力召回率，均按当前阈值复算；每次测试的受试者数据从未参与该折训练。</p>
+  <div id="subjBox"></div>
+</div>
+
+<div class="card">
+  <h2>真实窗口回放与推理</h2>
+  <p class="hint">从 1323 个真实窗口里挑一个，看模型到底看到什么。曲线为窗口内每 5 秒的真实均值。</p>
+  <div class="row">
+    <select id="selSubj"></select>
+    <select id="selFilter">
+      <option value="stress">仅压力窗口</option>
+      <option value="nonstress">仅非压力窗口</option>
+      <option value="all">全部</option>
+    </select>
+    <button onclick="stepWin(-1)">上一个</button>
+    <button onclick="stepWin(1)">下一个</button>
+    <button onclick="randomWin()">随机抽样</button>
+    <button class="pri" id="playBtn" onclick="togglePlay()">加速回放</button>
+  </div>
+  <input type="range" id="winRange" min="0" max="0" value="0" style="width:100%;accent-color:var(--orange)">
+  <div class="note" id="winMeta"></div>
+  <div class="row" style="margin-top:10px">
+    <span class="badge" id="bTrue"></span>
+    <span class="badge" id="bPred"></span>
+    <span class="badge" id="bKeep"></span>
+  </div>
+  <div class="prob">
+    <span style="font-size:12.5px;color:var(--ink-2)">压力概率</span>
+    <div class="bar"><div class="fill" id="probFill"></div></div>
+    <b id="probTxt" style="color:var(--orange-deep)">--</b>
+  </div>
+  <div class="stats">
+    <div><b id="sHr">--</b><span>心率 bpm</span></div>
+    <div><b id="sSdnn">--</b><span>SDNN ms</span></div>
+    <div><b id="sEda">--</b><span>EDA μS</span></div>
+    <div><b id="sTemp">--</b><span>皮温 °C</span></div>
+  </div>
+  <div id="winChart"></div>
+  <h2 style="margin-top:16px;font-size:15px">当前窗口特征贡献</h2>
+  <p class="hint">按部署模型（全部 1323 窗口拟合）计算：标准化后特征值 × 系数，正值推动“判定为压力”。</p>
+  <div class="contrib" id="contribBox"></div>
+</div>
+
+<div class="card">
+  <h2>实验口径与边界</h2>
+  <ul class="method">
+    <li>防泄漏：所有指标来自留一受试者样本外预测，测试者数据从未参与该折拟合；相邻窗口共享 30 秒重叠，因此置信区间按 15 名受试者计算，不按窗口数计算。</li>
+    <li>特征：共 15 维。基础 12 维为 EDA 均值/标准差/斜率/一阶差分，皮温均值/标准差/首尾差，心率均值/SDNN/RMSSD，三轴加速度强度与差分；本轮新增 3 维——pNN50（相邻心搏间期差超过 50 ms 的比例）、皮电反应频次（EDA 相位分量每分钟的峰个数）、EDA 相位分量均值。</li>
+    <li>心搏清洗：先按 0.4–1.5 秒生理区间筛 IBI，再以窗口内 IBI 中位数为基准剔除偏离超过 30% 的离群间隔，避免漏检造成的长间隔把 SDNN / RMSSD 撑大；清洗后可用间隔不足 8 个时退回原序列。全数据集平均保留 <b id="keepTxt">--</b> 的间隔。</li>
+    <li>对照口径：同一批窗口、同一套留一划分下，保留“未清洗 HRV”特征的旧口径结果与上一版报告完全一致，可用于复现核对，见上方对照表。</li>
+    <li>标签：仅保留主标签占比 ≥85% 的窗口；标签 2 为压力，标签 1/3/4 为非压力；三分类只用 1/2/3。</li>
+    <li>与产品的关系：WESAD 的实验室压力（公开演讲、心算）是短时强唤醒，不等于大学生日常学业压力。这些指标证明生理链路可用，不证明临床诊断能力，落地后仍需校园场景数据做域适配与个人基线校准。</li>
+  </ul>
+</div>
+
+<footer>本页面用于情绪与压力状态的辅助识别研究，不替代临床诊断。数据来源：WESAD 公开数据集。</footer>
+</div>
+
+<script id="payload" type="application/json">__EMBED_DATA__</script>
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('payload').textContent);
+  const FEAT = D.dataset.featureNames;
+  const W = D.windows;
+  const N = W.length;
+  const Y = W.map(w => (w.l === 2 ? 1 : 0));
+  const SUBJ = D.dataset.subjectIds;
+  const pct = v => (v*100).toFixed(2) + '%';
+  const pct1 = v => (v*100).toFixed(1) + '%';
+
+  function chips(){
+    const items = [
+      '受试者 ' + D.dataset.subjects + ' 名',
+      '有效窗口 ' + D.dataset.windows + ' 个',
+      '压力窗口 ' + D.dataset.stressWindows,
+      '非压力窗口 ' + D.dataset.nonStressWindows,
+      '窗口 ' + D.dataset.windowSec + ' 秒 / 步长 ' + D.dataset.stepSec + ' 秒',
+      '窗口纯度 ≥ ' + (D.dataset.purityThreshold*100) + '%',
+      'IBI 离群阈值 ' + (D.dataset.ibiOutlierRatio*100) + '%',
+      '生成于 ' + D.environment.generatedAt
+    ];
+    document.getElementById('chips').innerHTML = items.map(t=>'<span class="chip">'+t+'</span>').join('');
+  }
+
+  function metrics(thr){
+    let tp=0, fn=0, tn=0, fp=0;
+    for(let i=0;i<N;i++){
+      const y = Y[i], p = W[i].p >= thr ? 1 : 0;
+      if(y===1 && p===1) tp++;
+      else if(y===1) fn++;
+      else if(p===1) fp++;
+      else tn++;
+    }
+    const acc=(tp+tn)/N;
+    const prec = (tp+fp)>0 ? tp/(tp+fp) : 0;
+    const rec = (tp+fn)>0 ? tp/(tp+fn) : 0;
+    const spec = (tn+fp)>0 ? tn/(tn+fp) : 0;
+    const f1s = (2*prec*rec)/(prec+rec || 1);
+    const f1n = (2*spec*((tn)/(tn+fn||1)))/(spec+((tn)/(tn+fn||1))||1);
+    return {tp,fn,tn,fp,acc,prec,rec,spec,f1s,f1n,macroF1:(f1s+f1n)/2};
+  }
+
+  function kpi(thr){
+    const m = metrics(thr);
+    const box = [
+      ['准确率 Accuracy', pct(m.acc), '原始口径 ' + pct(D.lrRaw.accuracy)],
+      ['宏平均 F1', m.macroF1.toFixed(4), '原始口径 ' + D.lrRaw.macroF1.toFixed(4)],
+      ['压力召回率', pct(m.rec), '原始口径 ' + pct(D.lrRaw.recall)],
+      ['ROC-AUC', D.lr.auc.toFixed(4), '阈值无关']
+    ];
+    document.getElementById('kpi').innerHTML = box.map(b =>
+      '<div class="box"><div class="lbl">'+b[0]+'</div><div class="val">'+b[1]+'</div><div class="sub">'+b[2]+'</div></div>').join('');
+  }
+
+  function drawCM(thr){
+    const m = metrics(thr);
+    const posN = m.tp + m.fn, negN = m.tn + m.fp;
+    const cell = (v, cls, lbl, base) => '<div class="cell '+(cls||'')+'">'+v+'<small>'+(lbl||'')+' '+pct1(base ? v/base : 0)+'</small></div>';
+    document.getElementById('cm').innerHTML =
+      '<div class="hd"></div><div class="hd">模型判为压力</div><div class="hd">模型判为非压力</div>' +
+      '<div class="hd">真实压力<br><small style="font-weight:400">'+posN+' 个</small></div>' + cell(m.tp,'hit','行内命中',posN) + cell(m.fn,'miss','行内漏报',posN) +
+      '<div class="hd">真实非压力<br><small style="font-weight:400">'+negN+' 个</small></div>' + cell(m.fp,'miss','行内误报',negN) + cell(m.tn,'hit','行内正确',negN);
+    document.getElementById('cmNote').innerHTML =
+      '压力精确率 <b>'+pct1(m.prec)+'</b>，特异度 <b>'+pct1(m.spec)+'</b>。' +
+      '压力窗口 '+D.dataset.stressWindows+' 个中漏报 <b>'+m.fn+'</b> 个，非压力窗口 '+D.dataset.nonStressWindows+' 个中误报 <b>'+m.fp+'</b> 个。';
+    document.getElementById('thrNote').innerHTML =
+      '当前阈值 '+thr.toFixed(2)+'：准确率 '+pct(m.acc)+'，压力召回 '+pct(m.rec)+'，压力精确率 '+pct(m.prec)+'，宏 F1 '+m.macroF1.toFixed(4)+'。阈值越低越不易漏报，代价是误报增多。';
+  }
+
+  function drawROC(){
+    const fpr = D.roc.fpr, tpr = D.roc.tpr;
+    const w=520,h=330,pad=44;
+    const X = v => pad + v*(w-pad-10);
+    const Yv = v => h-pad - v*(h-pad-14);
+    let d = 'M ' + X(0) + ' ' + Yv(0);
+    for(let i=0;i<fpr.length;i++) d += ' L ' + X(fpr[i]).toFixed(1) + ' ' + Yv(tpr[i]).toFixed(1);
+    d += ' L ' + X(1) + ' ' + Yv(1);
+    const grid = [0,.25,.5,.75,1].map(v =>
+      '<line x1="'+X(v)+'" y1="'+Yv(0)+'" x2="'+X(v)+'" y2="'+Yv(1)+'" stroke="#f4e7db" stroke-width="1"/>' +
+      '<line x1="'+X(0)+'" y1="'+Yv(v)+'" x2="'+X(1)+'" y2="'+Yv(v)+'" stroke="#f4e7db" stroke-width="1"/>' +
+      '<text x="'+X(v)+'" y="'+(h-pad+15)+'" font-size="10" fill="#9a8878" text-anchor="middle">'+v+'</text>' +
+      '<text x="'+(pad-8)+'" y="'+(Yv(v)+3)+'" font-size="10" fill="#9a8878" text-anchor="end">'+v+'</text>').join('');
+    document.getElementById('rocBox').innerHTML =
+      '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="330">' + grid +
+      '<line x1="'+X(0)+'" y1="'+Yv(0)+'" x2="'+X(1)+'" y2="'+Yv(1)+'" stroke="#d6c5b5" stroke-dasharray="4 4"/>' +
+      '<path d="'+d+'" fill="none" stroke="#f97316" stroke-width="2.5"/>' +
+      '<text x="'+(w/2)+'" y="'+(h-4)+'" font-size="10.5" fill="#9a8878" text-anchor="middle">假正率 FPR</text>' +
+      '<text x="10" y="16" font-size="10.5" fill="#9a8878">真正率 TPR</text>' +
+      '</svg>';
+    document.getElementById('aucTxt').textContent = D.lr.auc.toFixed(4);
+  }
+
+  function drawCompare(){
+    const rows = [
+      ['逻辑回归 · 心搏清洗后（主口径）', D.lr.accuracy, D.lr.macroF1, D.lr.precision, D.lr.recall, D.lr.auc, D.lr.confusion[1][0]],
+      ['逻辑回归 · 原始 HRV（对照）', D.lrRaw.accuracy, D.lrRaw.macroF1, D.lrRaw.precision, D.lrRaw.recall, D.lrRaw.auc, D.lrRaw.confusion[1][0]],
+      ['随机森林 · 清洗后特征（对照）', D.rf.accuracy, D.rf.macroF1, D.rf.precision, D.rf.recall, D.rf.auc, D.rf.confusion[1][0]]
+    ];
+    document.getElementById('cmpTable').innerHTML =
+      '<thead><tr><th class="left">模型与特征口径</th><th>准确率</th><th>宏 F1</th><th>压力精确率</th><th>压力召回率</th><th>AUC</th><th>压力漏报数</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td class="left">'+r[0]+'</td><td>'+pct(r[1])+'</td><td>'+r[2].toFixed(4)+'</td><td>'+pct(r[3])+'</td><td>'+pct(r[4])+'</td><td>'+r[5].toFixed(4)+'</td><td>'+r[6]+'</td></tr>').join('') +
+      '</tbody>';
+    const dAcc = (D.lr.accuracy - D.lrRaw.accuracy)*100;
+    const dF1 = D.lr.macroF1 - D.lrRaw.macroF1;
+    const dAuc = D.lr.auc - D.lrRaw.auc;
+    document.getElementById('cmpNote').innerHTML =
+      '清洗后准确率相对原始口径变化 <b>'+(dAcc>=0?'+':'')+dAcc.toFixed(2)+'</b> 个百分点，宏 F1 变化 <b>'+(dF1>=0?'+':'')+dF1.toFixed(4)+'</b>，AUC 变化 <b>'+(dAuc>=0?'+':'')+dAuc.toFixed(4)+'</b>；' +
+      '压力漏报从 <b>'+D.lrRaw.confusion[1][0]+'</b> 个变为 <b>'+D.lr.confusion[1][0]+'</b> 个。' +
+      '平均保留 IBI 比例 <b>'+(D.dataset.meanIbiKeep*100).toFixed(1)+'%</b>，说明约五分之一的间隔被判定为漏检或误检。';
+  }
+
+  function drawThree(){
+    const t = D.threeClass;
+    document.getElementById('threeNote').innerHTML =
+      '样本 <b>'+t.n+'</b> 个，准确率 <b>'+pct(t.accuracy)+'</b>，宏 F1 <b>'+t.macroF1.toFixed(4)+'</b>。' +
+      '混淆集中在“安静坐着”与“心情不错”，说明腕部信号判“有没有压力”较稳，细分情绪需要对话情境补充。';
+    const names = ['平静','压力较高','放松'];
+    let html = '<thead><tr><th class="left">真实 \\ 预测</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>';
+    t.confusion.forEach((row,i)=>{
+      html += '<tr><td class="left">'+names[i]+'</td>'+row.map((v,j)=>'<td'+(i===j?' style="background:#ffedd5;font-weight:700"':'')+'>'+v+'</td>').join('')+'</tr>';
+    });
+    document.getElementById('threeTable').innerHTML = html + '</tbody>';
+  }
+
+  function drawImportance(){
+    const top = D.featureImportance.slice(0,8);
+    const max = top[0].value;
+    const label = {hr_sdnn:'HRV · SDNN', eda_std:'EDA 标准差', hr_rmssd:'HRV · RMSSD', hr_mean:'平均心率',
+      acc_diff:'体动变化', acc_std:'体动强度', eda_slope:'EDA 斜率', eda_mean:'EDA 均值',
+      eda_diff:'EDA 一阶差分', temp_mean:'皮温均值', temp_std:'皮温标准差', temp_delta:'皮温首尾差',
+      hr_pnn50:'HRV · pNN50', eda_scr_rate:'皮电反应频次', eda_phasic_mean:'EDA 相位均值'};
+    document.getElementById('impBox').innerHTML = top.map(it =>
+      '<div class="line"><span class="name">'+(label[it.name]||it.name)+'</span>' +
+      '<span class="track"><span class="fill2" style="width:'+(it.value/max*100).toFixed(1)+'%"></span></span>' +
+      '<span class="num">'+(it.value*100).toFixed(1)+'%</span></div>').join('');
+  }
+
+  function subjMetrics(thr){
+    const out = {};
+    SUBJ.forEach(s => out[s] = {n:0,tp:0,fn:0,tn:0,fp:0});
+    for(let i=0;i<N;i++){
+      const y=Y[i], s=W[i].s, p=W[i].p>=thr?1:0, o=out[s];
+      o.n++;
+      if(y===1&&p===1)o.tp++; else if(y===1)o.fn++; else if(p===1)o.fp++; else o.tn++;
+    }
+    return SUBJ.map(s=>{
+      const o=out[s];
+      return {s, n:o.n, acc:(o.tp+o.tn)/o.n, rec: (o.tp+o.fn)>0?o.tp/(o.tp+o.fn):1, prec:(o.tp+o.fp)>0?o.tp/(o.tp+o.fp):1};
+    });
+  }
+
+  function drawSubj(thr){
+    const data = subjMetrics(thr);
+    const w=880,h=300,padL=42,padB=46,padT=16;
+    const bw = (w-padL-14)/data.length;
+    const X = i => padL + i*bw;
+    const Yv = v => h-padB - v*(h-padB-padT);
+    let bars = '', line='', dots='';
+    data.forEach((d,i)=>{
+      const bh = (d.acc)*(h-padB-padT);
+      bars += '<rect x="'+(X(i)+bw*0.22)+'" y="'+Yv(d.acc)+'" width="'+(bw*0.56)+'" height="'+Math.max(bh,1)+'" rx="3" fill="#fdba74"/>';
+      bars += '<text x="'+(X(i)+bw/2)+'" y="'+(h-padB+16)+'" font-size="10" fill="#9a8878" text-anchor="middle">'+d.s+'</text>';
+      bars += '<text x="'+(X(i)+bw/2)+'" y="'+(Yv(d.acc)-4)+'" font-size="9.5" fill="#c2410c" text-anchor="middle">'+(d.acc*100).toFixed(0)+'</text>';
+      const y = Yv(d.rec);
+      line += (i===0?'M':'L') + ' ' + (X(i)+bw/2).toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      dots += '<circle cx="'+(X(i)+bw/2)+'" cy="'+y+'" r="3" fill="#1d4ed8"/>';
+    });
+    const grid = [0,.5,1].map(v =>
+      '<line x1="'+padL+'" y1="'+Yv(v)+'" x2="'+(w-8)+'" y2="'+Yv(v)+'" stroke="#f4e7db"/>' +
+      '<text x="'+(padL-8)+'" y="'+(Yv(v)+3)+'" font-size="10" fill="#9a8878" text-anchor="end">'+(v*100)+'%</text>').join('');
+    document.getElementById('subjBox').innerHTML =
+      '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="300">' + grid + bars +
+      '<path d="'+line+'" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>' + dots +
+      '<line x1="'+padL+'" y1="'+Yv(1)+'" x2="'+padL+'" y2="'+Yv(0)+'" stroke="#e6d6c6"/>' +
+      '</svg>' +
+      '<div class="note">橙色柱为准确率，蓝色折线为压力召回率。准确率均值 ' +
+      pct(D.foldSummary.mean) + '，标准差 ' + pct(D.foldSummary.std) + '，95% 区间 ' +
+      pct(D.foldSummary.ciLow) + ' 至 ' + pct(D.foldSummary.ciHigh) + '。' +
+      '个别受试者召回偏低但 AUC 仍高，说明是默认阈值对该人的基线偏严，而不是排序能力失效，这正是需要个人基线校准的理由。</div>';
+  }
+
+  let curList=[], curPos=0, timer=null;
+
+  function buildList(){
+    const s = document.getElementById('selSubj').value;
+    const f = document.getElementById('selFilter').value;
+    curList = [];
+    for(let i=0;i<N;i++){
+      if(W[i].s!==s) continue;
+      if(f==='stress' && W[i].l!==2) continue;
+      if(f==='nonstress' && W[i].l===2) continue;
+      curList.push(i);
+    }
+    const r = document.getElementById('winRange');
+    r.max = Math.max(curList.length-1,0);
+    curPos = 0; r.value = 0;
+    renderWin();
+  }
+
+  function renderWin(){
+    if(!curList.length) return;
+    const w = W[curList[curPos]];
+    document.getElementById('winRange').value = curPos;
+    document.getElementById('winMeta').innerHTML =
+      '受试者 <b>'+w.s+'</b> · 起始 <b>'+fmtTime(w.t)+'</b> · 窗口 '+D.dataset.windowSec+' 秒 · 标签纯度 '+(w.purity*100).toFixed(0)+'% · 第 '+(curPos+1)+' / '+curList.length+' 个';
+    const truth = w.l===2;
+    const thr = parseFloat(document.getElementById('thr').value);
+    const pred = w.p >= thr;
+    const bt = document.getElementById('bTrue'), bp = document.getElementById('bPred'), bk = document.getElementById('bKeep');
+    bt.className = 'badge'; bt.textContent = '真实：' + (truth?'压力':'非压力') + (w.l===2?'（标签 2）':'（标签 '+w.l+'）');
+    bp.className = 'badge ' + (pred===truth?'true':'err');
+    bp.textContent = '模型：' + (pred?'压力':'非压力') + ' · ' + (pred===truth?'判定一致':'判定不一致');
+    bk.className = 'badge';
+    bk.textContent = 'IBI 保留 ' + (w.ibiKeep*100).toFixed(0) + '% · 清洗前 SDNN ' + w.sdnnRaw + ' → 清洗后 ' + w.sdnn + ' ms';
+    document.getElementById('probFill').style.width = (w.p*100).toFixed(1)+'%';
+    document.getElementById('probTxt').textContent = (w.p*100).toFixed(1)+'%';
+    document.getElementById('sHr').textContent = w.hr;
+    document.getElementById('sSdnn').textContent = w.sdnn;
+    document.getElementById('sEda').textContent = w.eda;
+    document.getElementById('sTemp').textContent = w.temp;
+    drawWindowChart(w);
+    drawContrib(w);
+  }
+
+  function fmtTime(sec){
+    const m = Math.floor(sec/60), s = sec%60;
+    return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  }
+
+  function drawWindowChart(w){
+    const es = w.es, hs = w.hs;
+    const wd=820,h=200,padL=40,padR=40,padB=26,padT=14;
+    const n = es.length;
+    const X = i => padL + i*(wd-padL-padR)/(n-1);
+    const eMin = Math.min(...es), eMax = Math.max(...es);
+    const hMin = Math.min(...hs), hMax = Math.max(...hs);
+    const Ye = v => padT + (1-(v-eMin)/((eMax-eMin)||1))*(h-padT-padB);
+    const Yh = v => padT + (1-(v-hMin)/((hMax-hMin)||1))*(h-padT-padB);
+    let pe='M ', ph='M ';
+    es.forEach((v,i)=>{ pe += X(i).toFixed(1)+' '+Ye(v).toFixed(1)+(i<n-1?' L ':''); });
+    hs.forEach((v,i)=>{ ph += X(i).toFixed(1)+' '+Yh(v).toFixed(1)+(i<n-1?' L ':''); });
+    let bars='';
+    es.forEach((v,i)=>{
+      bars += '<rect x="'+(X(i)-7)+'" y="'+(h-padB-((v-eMin)/((eMax-eMin)||1))*(h-padT-padB))+'" width="14" height="'+(((v-eMin)/((eMax-eMin)||1))*(h-padT-padB)+1)+'" fill="#ffedd5" rx="2"/>';
+    });
+    let ticks='';
+    for(let i=0;i<n;i+=2){
+      ticks += '<text x="'+X(i)+'" y="'+(h-8)+'" font-size="9.5" fill="#9a8878" text-anchor="middle">'+(i*5)+'s</text>';
+    }
+    document.getElementById('winChart').innerHTML =
+      '<svg viewBox="0 0 '+wd+' '+h+'" width="100%" height="200">' + bars +
+      '<path d="'+pe+'" fill="none" stroke="#f97316" stroke-width="2"/>' +
+      '<path d="'+ph+'" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="3 3"/>' +
+      '<line x1="'+padL+'" y1="'+(h-padB)+'" x2="'+(wd-padR)+'" y2="'+(h-padB)+'" stroke="#e6d6c6"/>' +
+      ticks +
+      '<text x="'+padL+'" y="11" font-size="10" fill="#c2410c">EDA 均值（橙柱/实线）</text>' +
+      '<text x="'+(wd-padR)+'" y="11" font-size="10" fill="#1d4ed8" text-anchor="end">心率（蓝虚线）</text>' +
+      '</svg>';
+
+  }
+
+  function drawContrib(w){
+    const fm = D.finalModel;
+    const terms = [];
+    for(let i=0;i<FEAT.length;i++){
+      const z = (w.f[i] - fm.mean[i]) / fm.scale[i];
+      terms.push({name: FEAT[i], v: z * fm.coef[i]});
+    }
+    terms.sort((a,b)=>b.v-a.v);
+    const top = terms.slice(0,4).concat(terms.slice(-3).reverse());
+    const maxAbs = Math.max(...top.map(t=>Math.abs(t.v)), 0.01);
+    const label = {eda_mean:'EDA 均值', eda_std:'EDA 标准差', eda_slope:'EDA 斜率', eda_diff:'EDA 一阶差分',
+      temp_mean:'皮温均值', temp_std:'皮温标准差', temp_delta:'皮温首尾差',
+      hr_mean:'心率均值', hr_sdnn:'SDNN', hr_rmssd:'RMSSD', acc_std:'体动强度', acc_diff:'体动变化',
+      hr_pnn50:'pNN50', eda_scr_rate:'皮电反应频次', eda_phasic_mean:'EDA 相位均值'};
+    document.getElementById('contribBox').innerHTML = top.map(t => {
+      const wd = Math.abs(t.v)/maxAbs*100;
+      const color = t.v>=0 ? 'linear-gradient(90deg,#fdba74,#f97316)' : 'linear-gradient(90deg,#93c5fd,#2563eb)';
+      return '<div class="line"><span class="name">'+(label[t.name]||t.name)+'</span>' +
+        '<span class="track"><span class="fill2" style="width:'+wd.toFixed(1)+'%;background:'+color+'"></span></span>' +
+        '<span class="num" style="color:'+(t.v>=0?'#c2410c':'#1d4ed8')+'">'+(t.v>=0?'+':'')+t.v.toFixed(2)+'</span></div>';
+    }).join('');
+  }
+
+  function stepWin(delta){
+    if(!curList.length) return;
+    curPos = (curPos + delta + curList.length) % curList.length;
+    renderWin();
+  }
+  function randomWin(){
+    if(!curList.length) return;
+    curPos = Math.floor(Math.random()*curList.length);
+    renderWin();
+  }
+  function togglePlay(){
+    const btn = document.getElementById('playBtn');
+    if(timer){ clearInterval(timer); timer=null; btn.textContent='加速回放'; return; }
+    btn.textContent='停止回放';
+    timer = setInterval(()=>stepWin(1), 700);
+  }
+
+  function downloadJSON(){
+    const blob = new Blob([JSON.stringify(D, null, 1)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wesad_validation_results.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  function downloadCSV(){
+    const head = ['subject','start_sec','true_label','true_binary','prob_lr_clean','prob_lr_raw','prob_rf','hr_bpm','sdnn_ms','rmssd_ms','ibi_keep','eda_us','temp_c','acc_std'];
+    const lines = [head.join(',')];
+    W.forEach(w=>{
+      lines.push([w.s,w.t,w.l,(w.l===2?1:0),w.p,w.p1,w.rp,w.hr,w.sdnn,w.hrv,w.ibiKeep,w.eda,w.temp,w.accStd].join(','));
+    });
+    const blob = new Blob(['\ufeff'+lines.join('\n')], {type:'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wesad_window_predictions.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function init(){
+    chips();
+    const thr = document.getElementById('thr');
+    const apply = ()=>{
+      const t = parseFloat(thr.value);
+      document.getElementById('thrVal').textContent = t.toFixed(2);
+      kpi(t); drawCM(t); drawSubj(t); renderWin();
+    };
+    thr.addEventListener('input', apply);
+    document.getElementById('selSubj').innerHTML = SUBJ.map(s=>'<option value="'+s+'">受试者 '+s+'</option>').join('');
+    document.getElementById('selSubj').addEventListener('change', buildList);
+    document.getElementById('selFilter').addEventListener('change', buildList);
+    document.getElementById('winRange').addEventListener('input', e=>{ curPos=parseInt(e.target.value); renderWin(); });
+    drawROC(); drawCompare(); drawThree(); drawImportance();
+    document.getElementById('keepTxt').textContent = (D.dataset.meanIbiKeep*100).toFixed(1) + '%';
+    kpi(0.5); drawCM(0.5); drawSubj(0.5);
+    document.getElementById('thrVal').textContent = '0.50';
+    buildList();
+  }
+  init();
+})();
+</script>
+</body>
+</html>

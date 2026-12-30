@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sunpath/state_explanation.json",
+  "title": "SunPath 状态解释",
+  "description": "算法层输出的状态解释。对应 algorithm/engine.py 的 infer 返回，不含诊断名称与确定性病因。",
+  "type": "object",
+  "required": ["pressureProbability", "threshold", "physiologicalState", "attributionCandidates", "disclaimer"],
+  "properties": {
+    "pressureProbability": { "type": "number", "minimum": 0, "maximum": 1, "description": "压力概率，来自部署模型 finalModel" },
+    "threshold": { "type": "number", "minimum": 0, "maximum": 1, "description": "判定阈值，默认 0.5" },
+    "physiologicalState": { "type": "string", "description": "生理状态描述，非诊断名称" },
+    "lowEnergyContext": { "type": "boolean", "description": "是否叠加低活力背景" },
+    "contextTags": { "type": "array", "items": { "type": "string" }, "description": "情境标签，来自用户输入或对话抽取" },
+    "attributionCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cause", "confidence", "basis"],
+        "properties": {
+          "cause": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "basis": { "type": "string", "description": "证据来源，需说明是模型输出还是情境线索" }
+        }
+      }
+    },
+    "clarificationQuestion": { "type": ["string", "null"], "description": "线索不足时的澄清提问，充分时为 null" },
+    "modelScope": { "type": "string", "description": "口径说明，避免把部署模型与验证指标混为一谈" },
+    "disclaimer": { "type": "string" }
+  },
+  "x-stateEnum": ["high_arousal", "fatigue", "low_energy", "stable", "unknown"],
+  "x-boundary": "输出不得包含诊断名称、治疗指令或确定性病因；不确定时必须给出替代解释。"
+}

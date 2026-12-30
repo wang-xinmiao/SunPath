@@ -247,3 +247,11 @@ data/private/
 demo/private/
 **/*真实用户*
 **/*未脱敏*
+
+# SunPath 本地数据与运行结果
+WESAD/
+outputs/
+legacy/
+*.pkl
+*.npz
+.vscode/settings.json
