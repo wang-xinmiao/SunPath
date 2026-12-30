@@ -46,4 +46,4 @@ python scripts/train_wesad.py
 python scripts/run_backend.py --mode selftest
 ```
 
-结果写入 `outputs/wesad_v2/`，看板由 `python scripts/build_verify_page.py` 生成到 `demo/数据集验证看板.html`。
+结果写入 `outputs/wesad_v2/`，看板由 `python scripts/build_verify_page.py` 生成到 `demo/validation-dashboard.html`。

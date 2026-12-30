@@ -150,7 +150,7 @@ footer{margin-top:26px;font-size:12px;color:#a08d7c;text-align:center}
 
 <div class="card">
   <h2>真实窗口回放与推理</h2>
-  <p class="hint">从 1323 个真实窗口里挑一个，看模型到底看到什么。曲线为窗口内每 5 秒的真实均值。</p>
+  <p class="hint">从全量 1323 个窗口中按受试者等间隔抽取 240 个用于回放，看模型到底看到什么。曲线为窗口内每 5 秒的真实均值。</p>
   <div class="row">
     <select id="selSubj"></select>
     <select id="selFilter">
@@ -208,7 +208,9 @@ footer{margin-top:26px;font-size:12px;color:#a08d7c;text-align:center}
   const D = JSON.parse(document.getElementById('payload').textContent);
   const FEAT = D.dataset.featureNames;
   const W = D.windows;
+  const R = D.replay;
   const N = W.length;
+  const NR = R.length;
   const Y = W.map(w => (w.l === 2 ? 1 : 0));
   const SUBJ = D.dataset.subjectIds;
   const pct = v => (v*100).toFixed(2) + '%';
@@ -391,10 +393,10 @@ footer{margin-top:26px;font-size:12px;color:#a08d7c;text-align:center}
     const s = document.getElementById('selSubj').value;
     const f = document.getElementById('selFilter').value;
     curList = [];
-    for(let i=0;i<N;i++){
-      if(W[i].s!==s) continue;
-      if(f==='stress' && W[i].l!==2) continue;
-      if(f==='nonstress' && W[i].l===2) continue;
+    for(let i=0;i<NR;i++){
+      if(R[i].s!==s) continue;
+      if(f==='stress' && R[i].l!==2) continue;
+      if(f==='nonstress' && R[i].l===2) continue;
       curList.push(i);
     }
     const r = document.getElementById('winRange');
@@ -405,7 +407,7 @@ footer{margin-top:26px;font-size:12px;color:#a08d7c;text-align:center}
 
   function renderWin(){
     if(!curList.length) return;
-    const w = W[curList[curPos]];
+    const w = R[curList[curPos]];
     document.getElementById('winRange').value = curPos;
     document.getElementById('winMeta').innerHTML =
       '受试者 <b>'+w.s+'</b> · 起始 <b>'+fmtTime(w.t)+'</b> · 窗口 '+D.dataset.windowSec+' 秒 · 标签纯度 '+(w.purity*100).toFixed(0)+'% · 第 '+(curPos+1)+' / '+curList.length+' 个';
@@ -514,10 +516,10 @@ footer{margin-top:26px;font-size:12px;color:#a08d7c;text-align:center}
     URL.revokeObjectURL(a.href);
   }
   function downloadCSV(){
-    const head = ['subject','start_sec','true_label','true_binary','prob_lr_clean','prob_lr_raw','prob_rf','hr_bpm','sdnn_ms','rmssd_ms','ibi_keep','eda_us','temp_c','acc_std'];
+    const head = ['subject','start_sec','true_label','true_binary','prob_lr_clean','prob_lr_raw','prob_rf'];
     const lines = [head.join(',')];
     W.forEach(w=>{
-      lines.push([w.s,w.t,w.l,(w.l===2?1:0),w.p,w.p1,w.rp,w.hr,w.sdnn,w.hrv,w.ibiKeep,w.eda,w.temp,w.accStd].join(','));
+      lines.push([w.s,w.t,w.l,(w.l===2?1:0),w.p,w.p1,w.rp].join(','));
     });
     const blob = new Blob(['\ufeff'+lines.join('\n')], {type:'text/csv;charset=utf-8'});
     const a = document.createElement('a');

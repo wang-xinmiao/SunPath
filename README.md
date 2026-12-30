@@ -11,7 +11,8 @@
 
 - 手表端源码位于 [`app/`](app/README.md)，可直接打开 [`app/preview.html`](app/preview.html) 查看和操作；
 - 算法实现位于 [`algorithm/`](algorithm/README.md)，已完成 WESAD 留一受试者验证，结果见 [`docs/testing/测试记录.md`](docs/testing/测试记录.md)；
-- 验证看板位于 [`demo/数据集验证看板.html`](demo/数据集验证看板.html)，单文件离线，双击即开。
+- 验证看板位于 [`demo/validation-dashboard.html`](demo/validation-dashboard.html)，单文件离线，双击即开。
+- 在线直接浏览（推荐，仓库代码视图打不开大文件）：<https://wang-xinmiao.github.io/SunPath/demo/validation-dashboard.html>
 
 当前原型包含：
 
@@ -150,7 +151,7 @@ SunPath/
 | --- | --- |
 | `心晴轨迹_WESAD验证与功能测评报告.docx` | 数据集验证、指标对照、功能测评与问题清单 |
 | `心晴轨迹_组会汇报讲稿.docx` | 组会陈述产品功能与验证结果的口语稿 |
-| `demo/数据集验证看板.html` | 现场展示用的验证看板 |
+| `demo/validation-dashboard.html` | 现场展示用的验证看板 |
 
 ## 团队
 
