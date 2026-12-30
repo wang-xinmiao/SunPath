@@ -123,7 +123,11 @@ SunPath/
 ├── docs/         申报、需求、设计、伦理、测试与交付文档
 ├── assets/       品牌与说明图片
 ├── outputs/      训练与测试结果（不进入 Git）
-├── legacy/       本项目早期独立版本，仅备查，不参与运行
+├── legacy/       历史版本归档（不进入 Git，见 legacy/README.md）
+│   ├── 第一代_单文件版/
+│   ├── 第二代_后端包/
+│   ├── 旧训练脚本/
+│   └── 旧结果_v1/
 ├── WESAD/        原始数据集（不进入 Git）
 ├── index.html    Pages 入口，跳转到手表端预览
 └── requirements.txt
@@ -149,9 +153,9 @@ SunPath/
 
 | 文件 | 内容 |
 | --- | --- |
-| `心晴轨迹_WESAD验证与功能测评报告.docx` | 数据集验证、指标对照、功能测评与问题清单 |
-| `心晴轨迹_组会汇报讲稿.docx` | 组会陈述产品功能与验证结果的口语稿 |
+| [`docs/deliverables/心晴轨迹_WESAD验证与功能测评报告.docx`](docs/deliverables/) | 数据集验证、指标对照、功能测评与问题清单 |
 | `demo/validation-dashboard.html` | 现场展示用的验证看板 |
+| [`legacy/README.md`](legacy/README.md) | 历史版本对照表，说明每份归档被现在哪个模块取代 |
 
 ## 团队
 
